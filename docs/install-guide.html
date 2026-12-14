@@ -1,0 +1,1446 @@
+<title>Wiring Wonderwyld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #F4F7FA;
+    --surface: #FFFFFF;
+    --sunk: #EAF0F6;
+    --ink: #13233A;
+    --ink-2: #2D4160;
+    --muted: #5A6A81;
+    --line: #CAD4E1;
+    --accent: #A9760E;
+    --accent-soft: #FBF1DA;
+    --accent-ink: #6E4B05;
+    --net: #1E6AD4;
+    --wifi: #BF8714;
+    --hdmi: #7A4AD2;
+    --usb: #12906A;
+    --power: #D1552A;
+    --ok: #1E8A55;
+    --warn: #A86A0C;
+    --warn-soft: #FDF0DC;
+    --bad: #C2403A;
+    --zone: #EDF2F8;
+    --bark: #EFE6DA;
+    --bark-line: #B09676;
+    --display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+    --body: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0B1422; --surface: #121E31; --sunk: #0E1828; --ink: #E5ECF6; --ink-2: #C2CFE2; --muted: #8FA0B9; --line: #263650;
+      --accent: #E4B449; --accent-soft: #2A2314; --accent-ink: #F0CC78;
+      --net: #5DA1FF; --wifi: #E4B449; --hdmi: #A98AFF; --usb: #3ECA93; --power: #FF8856;
+      --ok: #3ECA93; --warn: #E9B44C; --warn-soft: #2C2312; --bad: #FF7A6E;
+      --zone: #15233A; --bark: #2A2119; --bark-line: #7C654E;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0B1422; --surface: #121E31; --sunk: #0E1828; --ink: #E5ECF6; --ink-2: #C2CFE2; --muted: #8FA0B9; --line: #263650;
+    --accent: #E4B449; --accent-soft: #2A2314; --accent-ink: #F0CC78;
+    --net: #5DA1FF; --wifi: #E4B449; --hdmi: #A98AFF; --usb: #3ECA93; --power: #FF8856;
+    --ok: #3ECA93; --warn: #E9B44C; --warn-soft: #2C2312; --bad: #FF7A6E;
+    --zone: #15233A; --bark: #2A2119; --bark-line: #7C654E;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.62 var(--body); }
+  a { color: var(--net); text-underline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 80px; display: grid; gap: 40px; }
+  @media (min-width: 1000px) { .page { grid-template-columns: 220px minmax(0, 1fr); } }
+
+  /* ---------- table of contents ---------- */
+  nav.toc { font-size: .92rem; }
+  @media (min-width: 1000px) { nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; } }
+  nav.toc .part { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+  nav.toc .part:first-child { margin-top: 0; }
+  nav.toc a { display: block; color: var(--ink-2); text-decoration: none; padding: 4px 10px; border-left: 2px solid var(--line); }
+  nav.toc a:hover { color: var(--ink); border-left-color: var(--muted); }
+  nav.toc a.on { color: var(--accent-ink); border-left-color: var(--accent); font-weight: 700; }
+  @media (max-width: 999px) {
+    nav.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    nav.toc .links { columns: 2 180px; }
+  }
+
+  main { min-width: 0; max-width: 820px; }
+  section { padding-top: 12px; margin-top: 56px; }
+  section:first-of-type { margin-top: 0; }
+
+  /* ---------- type ---------- */
+  .eyebrow { font-size: .76rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
+  .eyebrow.step { color: var(--accent-ink); }
+  h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; line-height: 1.15; margin: 0 0 14px; }
+  h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); letter-spacing: .01em; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); }
+  h3 { font-size: 1.18rem; margin: 30px 0 8px; text-wrap: balance; }
+  p, li { max-width: 68ch; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 1.22rem; color: var(--ink-2); max-width: 60ch; }
+  small, .small { font-size: .88rem; color: var(--muted); }
+  code, kbd { font-family: var(--mono); font-size: .88em; background: var(--sunk); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+  kbd { border-bottom-width: 2px; }
+  code { overflow-wrap: anywhere; }
+  ol.steps, ul.plain, ul.check, ol.journey { grid-template-columns: minmax(0, 1fr); }
+  li, td { min-width: 0; }
+
+  /* ---------- hero ---------- */
+  header.hero { padding: 8px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  .glance { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 22px 0 6px; padding: 0; list-style: none; }
+  .glance li { display: flex; align-items: baseline; gap: 8px; }
+  .glance b { font-family: var(--display); font-size: 1.55rem; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .glance span { color: var(--muted); font-size: .95rem; }
+
+  /* ---------- callouts ---------- */
+  .eli5, .heads-up, .tip { border-radius: 0 12px 12px 0; padding: 14px 18px; margin: 18px 0; }
+  .eli5 { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .heads-up { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .tip { background: var(--sunk); border-left: 4px solid var(--net); }
+  .eli5 > :last-child, .heads-up > :last-child, .tip > :last-child { margin-bottom: 0; }
+  .callout-label { display: flex; align-items: center; gap: 8px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .eli5 .callout-label { color: var(--accent-ink); }
+  .heads-up .callout-label { color: var(--warn); }
+  .tip .callout-label { color: var(--net); }
+  .callout-label svg { width: 16px; height: 16px; flex: none; }
+
+  /* ---------- diagrams ---------- */
+  figure { margin: 26px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 14px; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { font-size: .9rem; color: var(--muted); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  figcaption .what { flex-basis: 100%; color: var(--ink-2); }
+  .chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .chip i { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+  .chip i.dash { border-top-style: dashed; }
+
+  svg text { font-family: var(--body); fill: var(--ink); }
+  svg .t { font-size: 14px; font-weight: 700; }
+  svg .s { font-size: 12px; fill: var(--muted); }
+  svg .cap { font-size: 11px; letter-spacing: .14em; font-weight: 700; fill: var(--muted); }
+  svg .mono { font-family: var(--mono); font-size: 12px; }
+  svg .box { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+  svg .zone { fill: var(--zone); stroke: var(--line); stroke-width: 1.5; }
+  svg .gold { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  svg .bark { fill: var(--bark); stroke: var(--bark-line); stroke-width: 2; }
+  svg .screen { fill: var(--sunk); stroke: var(--ink-2); stroke-width: 2; }
+  svg .net { stroke: var(--net); stroke-width: 3; fill: none; }
+  svg .net-fill { fill: var(--net); }
+  svg .tray { stroke: var(--net); stroke-width: 9; opacity: .22; fill: none; stroke-linecap: round; }
+  svg .wifi { stroke: var(--wifi); stroke-width: 2.5; stroke-dasharray: 7 6; fill: none; }
+  svg .wifi-fill { fill: var(--wifi); }
+  svg .hdmi { stroke: var(--hdmi); stroke-width: 3; fill: none; }
+  svg .usb { stroke: var(--usb); stroke-width: 3; fill: none; }
+  svg .pwr { stroke: var(--power); stroke-width: 3; fill: none; }
+  svg .gnd { stroke: var(--ink); stroke-width: 3; fill: none; }
+  svg .data { stroke: var(--hdmi); stroke-width: 2.5; fill: none; }
+  svg .lead { stroke: var(--muted); stroke-width: 1; fill: none; }
+  svg .dashed { stroke-dasharray: 5 4; }
+  svg .obj { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  svg .dot { fill: var(--ink); }
+
+  /* ---------- tap journey ---------- */
+  ol.journey { list-style: none; padding: 0; margin: 22px 0; display: grid; gap: 0; counter-reset: j; }
+  ol.journey li { counter-increment: j; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding-bottom: 18px; position: relative; max-width: none; }
+  ol.journey li::before { content: counter(j); width: 34px; height: 34px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+  ol.journey li:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; border-left: 2px dashed var(--line); }
+  ol.journey b { display: block; }
+  ol.journey p { margin: 2px 0 0; color: var(--ink-2); }
+
+  /* ---------- tables ---------- */
+  .tbl { overflow-x: auto; margin: 16px 0 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th { text-align: left; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--sunk); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  tr.group td { background: var(--sunk); font-weight: 700; color: var(--ink-2); font-size: .85rem; letter-spacing: .04em; }
+
+  /* ---------- commands ---------- */
+  .cmd { position: relative; margin: 12px 0 18px; }
+  .cmd pre { margin: 0; background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; padding-right: 86px; overflow-x: auto; font: 14px/1.55 var(--mono); color: var(--ink); white-space: pre; }
+  .cmd button { position: absolute; top: 8px; right: 8px; font: 700 .8rem var(--body); padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .cmd button:hover { border-color: var(--accent); }
+  .cmd button.done { color: var(--ok); border-color: var(--ok); }
+  .cmd .where { font-size: .8rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; letter-spacing: .04em; }
+
+  /* ---------- checklists ---------- */
+  ul.check { list-style: none; padding: 0; margin: 14px 0 22px; display: grid; gap: 4px; }
+  ul.check li { max-width: none; }
+  ul.check label { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+  ul.check label:hover { background: var(--sunk); }
+  ul.check input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--ok); }
+  ul.check input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+
+  ol.steps { padding-left: 1.3em; margin: 12px 0 18px; display: grid; gap: 8px; }
+  ol.steps li::marker { color: var(--accent-ink); font-weight: 700; }
+  ul.plain { padding-left: 1.2em; display: grid; gap: 6px; margin: 10px 0 18px; }
+
+  .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 18px 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h3 { margin-top: 0; }
+  .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+  .lights { display: grid; gap: 0; margin: 14px 0 22px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .lights div { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  .lights div:last-child { border-bottom: 0; }
+  .lights i { width: 18px; height: 18px; border-radius: 50%; display: block; border: 2px solid var(--line); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+  .btn { font: 700 .9rem var(--body); padding: 9px 14px; border-radius: 9px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-ink); cursor: pointer; }
+  .btn:hover { filter: brightness(1.04); }
+  .status { font-size: .85rem; color: var(--ok); }
+
+  footer { margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 16px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-wand" viewBox="0 0 16 16"><path d="M2 14 L10 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11.5 1.5 L12.3 3.7 L14.5 4.5 L12.3 5.3 L11.5 7.5 L10.7 5.3 L8.5 4.5 L10.7 3.7 Z" fill="currentColor"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.5 L15 14 H1 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6 V9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.8" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 16 16"><circle cx="8" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 13.5 H10 M6.5 11 H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+<nav class="toc" aria-label="Contents">
+  <div class="part">Understand it</div>
+  <div class="links">
+    <a href="#big-idea">The big idea</a>
+    <a href="#journey">What happens on a tap</a>
+    <a href="#pilot">Start small: the pilot</a>
+  </div>
+  <div class="part">Plan and buy</div>
+  <div class="links">
+    <a href="#shopping">Shopping list</a>
+    <a href="#addresses">Addresses and the master list</a>
+    <a href="#cables">Plan the cable runs</a>
+  </div>
+  <div class="part">Install</div>
+  <div class="links">
+    <a href="#step1">1 · Build the closet</a>
+    <a href="#step2">2 · Set up the router</a>
+    <a href="#step3">3 · Set up the brain</a>
+    <a href="#step4">4 · Build a character screen</a>
+    <a href="#step5">5 · Build a glowing object</a>
+    <a href="#step6">6 · Counters and lobby TV</a>
+    <a href="#step7">7 · The match test</a>
+    <a href="#step8">8 · Bring it to life</a>
+  </div>
+  <div class="part">Run it</div>
+  <div class="links">
+    <a href="#daily">Opening and closing</a>
+    <a href="#fix">When something breaks</a>
+    <a href="#updates">Updates and backups</a>
+    <a href="#words">Words that sound scary</a>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero">
+  <p class="eyebrow">Wonderwyld · WonderEngine installation guide</p>
+  <h1>Wiring Wonderwyld</h1>
+  <p class="lede">How a wand tap turns into magic, and exactly how to build, wire and switch on every piece of it. Written for people, not IT departments.</p>
+  <ul class="glance">
+    <li><b>1</b><span>main PC holds everyone's progress</span></li>
+    <li><b>11</b><span>character screens</span></li>
+    <li><b>22</b><span>glowing objects</span></li>
+    <li><b>1</b><span>network cable per screen</span></li>
+  </ul>
+</header>
+
+<!-- ======================= UNDERSTAND IT ======================= -->
+
+<section id="big-idea">
+  <p class="eyebrow">Understand it</p>
+  <h2>The big idea</h2>
+
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>Wonderwyld works like a school.</p>
+    <p>The <b>main PC</b> is the principal's office. It has a big filing cabinet with a folder for every kid: their name, their quests, the Compass pieces they've found.</p>
+    <p>A <b>wand</b> is a student ID card. It doesn't hold anything. It just says "this is Lily."</p>
+    <p>Every <b>tree screen</b> and <b>glowing mushroom</b> is a classroom. When a kid shows their ID card, the classroom phones the office: "Lily's here, what should I do?" The office checks her folder and says "she's found one mushroom, play the happy sound."</p>
+    <p>The <b>network cables</b> are the phone lines. The <b>network switch</b> is the switchboard that connects them all.</p>
+  </div>
+
+  <p>Three rules hold the whole system together. If you remember these, everything else in this guide will make sense.</p>
+
+  <div class="two">
+    <div class="card"><h3>1. Progress lives in one place</h3><p>Only the main PC stores progress. Wands, screens and mushrooms store nothing. That's why a lost wand can be replaced, and why a kid can come back in six months and carry on.</p></div>
+    <div class="card"><h3>2. Every screen has its own little computer</h3><p>Each TV has a small PC behind it, joined by a short HDMI cable. One big PC can't run 11 screens that all react on their own, and HDMI cables only reach about 15 metres.</p></div>
+    <div class="card"><h3>3. Everything meets at the switch</h3><p>The main PC, every screen's PC, the counters and the Wi-Fi points all plug into one <b>network switch</b> in the closet. You never need a computer with lots of ports.</p></div>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 920 545" style="min-width:680px" role="img" aria-labelledby="d1t">
+        <title id="d1t">Overview: the server closet connects by network cable to the character screens and counters, and by Wi-Fi to the glowing objects.</title>
+        <!-- closet -->
+        <rect class="gold" x="300" y="20" width="320" height="215" rx="14"/>
+        <text class="cap" x="460" y="46" text-anchor="middle">SERVER CLOSET</text>
+        <rect class="box" x="320" y="60" width="280" height="42" rx="8"/>
+        <text class="t" x="460" y="86" text-anchor="middle">Main PC: the brain</text>
+        <rect class="box" x="320" y="112" width="280" height="34" rx="8"/>
+        <text class="t" x="460" y="134" text-anchor="middle">Network switch</text>
+        <rect class="box" x="320" y="156" width="135" height="34" rx="8"/>
+        <text class="t" x="387" y="178" text-anchor="middle">Router</text>
+        <rect class="box" x="465" y="156" width="135" height="34" rx="8"/>
+        <text class="t" x="532" y="178" text-anchor="middle">Wi-Fi point</text>
+        <text class="s" x="460" y="220" text-anchor="middle">all of it plugged into a UPS battery</text>
+        <!-- internet -->
+        <path class="lead dashed" d="M320 173 H250"/>
+        <text class="s" x="244" y="177" text-anchor="end">internet in</text>
+        <!-- wires -->
+        <path class="net" d="M320 129 H160 V292"/>
+        <text class="s" x="170" y="262">1 cable each</text>
+        <path class="net" d="M600 129 H760 V292"/>
+        <text class="s" x="770" y="262">1 cable each</text>
+        <path class="wifi" d="M532 190 V292"/>
+        <path class="wifi" d="M548 252 A 18 18 0 0 1 548 276" />
+        <path class="wifi" d="M556 246 A 26 26 0 0 1 556 282" />
+        <text class="s" x="570" y="268">Wi-Fi, no cables</text>
+
+        <!-- character screens -->
+        <rect class="zone" x="20" y="292" width="290" height="235" rx="12"/>
+        <text class="t" x="38" y="318">Character screens ×11</text>
+        <g>
+          <rect class="box" x="38" y="334" width="254" height="52" rx="8"/>
+          <rect class="screen" x="50" y="344" width="44" height="30" rx="3"/>
+          <text class="t" x="106" y="356">Old Rootbeard</text>
+          <text class="s" x="106" y="374">TV · mini PC · wand reader</text>
+          <rect class="box" x="38" y="396" width="254" height="52" rx="8"/>
+          <rect class="screen" x="50" y="406" width="44" height="30" rx="3"/>
+          <text class="t" x="106" y="418">Ember</text>
+          <text class="s" x="106" y="436">TV · mini PC · wand reader</text>
+          <rect class="box" x="38" y="458" width="254" height="52" rx="8"/>
+          <rect class="screen" x="50" y="468" width="44" height="30" rx="3"/>
+          <text class="t" x="106" y="480">Enchanted mirror</text>
+          <text class="s" x="106" y="498">and 8 more like these</text>
+        </g>
+
+        <!-- glowing objects -->
+        <rect class="zone" x="330" y="292" width="270" height="235" rx="12"/>
+        <text class="t" x="348" y="318">Glowing objects ×22</text>
+        <g>
+          <circle class="obj" cx="372" cy="360" r="17"/><text class="s" x="372" y="396" text-anchor="middle">Mooncap</text>
+          <circle class="obj" cx="434" cy="360" r="17"/><text class="s" x="434" y="396" text-anchor="middle">Coin</text>
+          <circle class="obj" cx="496" cy="360" r="17"/><text class="s" x="496" y="396" text-anchor="middle">Egg</text>
+          <circle class="obj" cx="558" cy="360" r="17"/><text class="s" x="558" y="396" text-anchor="middle">Stone</text>
+          <circle class="obj" cx="372" cy="436" r="17"/><text class="s" x="372" y="472" text-anchor="middle">Potion</text>
+          <circle class="obj" cx="434" cy="436" r="17"/><text class="s" x="434" y="472" text-anchor="middle">Letter</text>
+          <circle class="obj" cx="496" cy="436" r="17"/><text class="s" x="496" y="472" text-anchor="middle">Honey</text>
+          <text class="t" x="558" y="441" text-anchor="middle">…</text>
+          <text class="s" x="465" y="508" text-anchor="middle">each: ESP32 + wand reader + lights</text>
+        </g>
+
+        <!-- staff -->
+        <rect class="zone" x="620" y="292" width="280" height="235" rx="12"/>
+        <text class="t" x="638" y="318">Counters and lobby</text>
+        <rect class="box" x="638" y="334" width="244" height="40" rx="8"/>
+        <text class="t" x="652" y="359">Wandmaker's Workshop</text>
+        <rect class="box" x="638" y="382" width="244" height="40" rx="8"/>
+        <text class="t" x="652" y="407">The Wandering Wizard</text>
+        <rect class="box" x="638" y="430" width="244" height="40" rx="8"/>
+        <text class="t" x="652" y="455">Lobby TV (leaderboard)</text>
+        <rect class="box" x="638" y="478" width="244" height="40" rx="8"/>
+        <text class="t" x="652" y="503">Office laptop (dashboard)</text>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="what">The whole building. Screens and counters are wired to the closet. Glowing objects talk over Wi-Fi.</span>
+      <span class="chip"><i style="border-color:var(--net)"></i>network cable</span>
+      <span class="chip"><i class="dash" style="border-color:var(--wifi)"></i>Wi-Fi</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section id="journey">
+  <p class="eyebrow">Understand it</p>
+  <h2>What happens when a kid taps</h2>
+  <p>Here's one real moment, start to finish. The whole round trip takes less than half a second.</p>
+
+  <ol class="journey">
+    <li><div><b>Lily touches her wand to the Mooncap mushroom.</b><p>The chip in the wand tip has a serial number, like <code>04A1B2C3D4E5F6</code>. That number is all it has.</p></div></li>
+    <li><div><b>The mushroom's reader reads the number.</b><p>The ESP32 inside the mushroom sends a tiny message over Wi-Fi: "chip 04A1B2… just tapped <code>mooncap</code>."</p></div></li>
+    <li><div><b>The main PC looks it up.</b><p>Chip 04A1B2… belongs to Lily. She's on Rootbeard's quest. The Mooncap is one of the three mushrooms she needs, so it saves "found 1 of 3" in her folder and adds 25 XP.</p></div></li>
+    <li><div><b>The main PC answers the mushroom.</b><p>It replies "play the <i>found</i> effect," and the mushroom flashes bright and chimes.</p></div></li>
+    <li><div><b>Lily runs back to Rootbeard and taps again.</b><p>Rootbeard's mini PC asks the main PC the same way. Her folder now says all three mushrooms are found, so the main PC tells Rootbeard's screen to play the celebration video and gives her the Compass Needle.</p></div></li>
+    <li><div><b>Everyone else hears about it.</b><p>The lobby leaderboard updates, Donobaris's mirrors now know her next objective, and the admin dashboard counts one more finished quest.</p></div></li>
+  </ol>
+
+  <div class="tip">
+    <div class="callout-label"><svg><use href="#i-tip"/></svg>Why this is good news</div>
+    <p>Every device only needs to know one thing: <b>its own name</b> (like <code>mooncap</code> or <code>rootbeard</code>). Everything else lives on the main PC. Adding a new station later means one more cable and one more name.</p>
+  </div>
+</section>
+
+<section id="pilot">
+  <p class="eyebrow">Understand it</p>
+  <h2>Start small: the pilot</h2>
+  <p>You don't need the closet, the rack or any contractors to prove the magic works. The pilot is one talking tree and three glowing mushrooms, about <b>$1,150</b>. Build this first.</p>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 860 330" style="min-width:640px" role="img" aria-labelledby="d3t">
+        <title id="d3t">Pilot setup: a laptop runs WonderEngine and drives Rootbeard's TV by HDMI, with a USB wand reader; three mushrooms connect to a home Wi-Fi router.</title>
+        <rect class="box" x="30" y="70" width="190" height="62" rx="10"/>
+        <text class="t" x="125" y="97" text-anchor="middle">Wand reader</text>
+        <text class="s" x="125" y="116" text-anchor="middle">hidden behind the rune</text>
+        <path class="usb" d="M220 101 H300"/>
+        <text class="s" x="260" y="92" text-anchor="middle">USB</text>
+
+        <rect class="gold" x="300" y="40" width="260" height="122" rx="12"/>
+        <text class="t" x="430" y="74" text-anchor="middle">Laptop</text>
+        <text class="s" x="430" y="98" text-anchor="middle">runs WonderEngine (the brain)</text>
+        <text class="s" x="430" y="118" text-anchor="middle">and plays Rootbeard's screen</text>
+
+        <path class="hdmi" d="M560 101 H640"/>
+        <text class="s" x="600" y="92" text-anchor="middle">HDMI</text>
+        <rect class="bark" x="640" y="24" width="200" height="154" rx="40"/>
+        <rect class="screen" x="672" y="58" width="136" height="80" rx="4"/>
+        <text class="t" x="740" y="103" text-anchor="middle">TV</text>
+        <text class="s" x="740" y="162" text-anchor="middle">inside Rootbeard</text>
+
+        <path class="net" d="M430 162 V222"/>
+        <text class="s" x="440" y="198">cable or Wi-Fi</text>
+        <rect class="box" x="330" y="222" width="200" height="56" rx="10"/>
+        <text class="t" x="430" y="246" text-anchor="middle">Home Wi-Fi router</text>
+        <text class="s" x="430" y="265" text-anchor="middle">the one you already have</text>
+
+        <path class="wifi" d="M530 250 H618"/>
+        <text class="s" x="574" y="241" text-anchor="middle">Wi-Fi</text>
+        <circle class="obj" cx="650" cy="250" r="20"/>
+        <circle class="obj" cx="730" cy="250" r="20"/>
+        <circle class="obj" cx="810" cy="250" r="20"/>
+        <text class="s" x="650" y="294" text-anchor="middle">Mooncap</text>
+        <text class="s" x="730" y="294" text-anchor="middle">Embercap</text>
+        <text class="s" x="810" y="294" text-anchor="middle">Starlight</text>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="what">The pilot. One laptop is both the brain and Rootbeard's player.</span>
+      <span class="chip"><i style="border-color:var(--usb)"></i>USB</span>
+      <span class="chip"><i style="border-color:var(--hdmi)"></i>HDMI</span>
+      <span class="chip"><i style="border-color:var(--net)"></i>network cable</span>
+      <span class="chip"><i class="dash" style="border-color:var(--wifi)"></i>Wi-Fi</span>
+    </figcaption>
+  </figure>
+
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Pilot</th><th>Full building</th></tr></thead>
+    <tbody>
+      <tr><td><b>Brain</b></td><td>Your laptop</td><td>A dedicated main PC in a closet</td></tr>
+      <tr><td><b>Screens</b></td><td>1 TV on the laptop's HDMI</td><td>11 TVs, each with its own mini PC</td></tr>
+      <tr><td><b>Glowing objects</b></td><td>3 mushrooms</td><td>22 objects</td></tr>
+      <tr><td><b>Network</b></td><td>Your home router</td><td>Router, 24-port switch, patch panel, Wi-Fi points</td></tr>
+      <tr><td><b>Contractors</b></td><td>None</td><td>Electrician and cabling contractor</td></tr>
+      <tr><td><b>Steps in this guide</b></td><td>3, 5, 7 and 8 (skip the closet and router)</td><td>All of them</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Pilot in seven moves</h3>
+  <ol class="steps">
+    <li>Do <a href="#step3">Step 3</a> on your laptop, but skip the Task Scheduler part. Just double-click <code>install\start-server.bat</code> when you want to play.</li>
+    <li>Plug the TV into the laptop with HDMI and set Windows to <b>Extend</b> the display (<kbd>Win</kbd> + <kbd>P</kbd>).</li>
+    <li>Open Edge on the TV screen and go to <code>http://localhost:8080/station.html?id=rootbeard</code>, then press <kbd>F11</kbd> for full screen.</li>
+    <li>Plug the USB wand reader into the laptop. Click once on Rootbeard's page so it has focus.</li>
+    <li>Build three mushrooms in <a href="#step5">Step 5</a>. For the server address, use your laptop's address (see the tip in Step 5).</li>
+    <li>Register a test wand at <code>http://localhost:8080/workshop.html</code> on the laptop screen.</li>
+    <li>Do the <a href="#step7">match test</a>, then play: Rootbeard, three mushrooms, Rootbeard again.</li>
+  </ol>
+</section>
+
+<!-- ======================= PLAN AND BUY ======================= -->
+
+<section id="shopping">
+  <p class="eyebrow">Plan and buy</p>
+  <h2>Shopping list</h2>
+  <p>Quantities are for Chapter I: 11 character screens and 22 glowing objects. Prices are rough Canadian-dollar estimates for planning, not quotes.</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>What to look for</th><th class="num">Qty</th><th class="num">Each (CAD)</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="4">The closet</td></tr>
+      <tr><td>Main PC</td><td>Small business mini PC: Intel Core i5 or better, 16 GB RAM, 512 GB SSD, Windows 11, wired network port</td><td class="num">1</td><td class="num">$500–$800</td></tr>
+      <tr><td>Router</td><td>Business-style router that supports "DHCP reservation" and separate networks (TP-Link Omada, Ubiquiti UniFi)</td><td class="num">1</td><td class="num">$150–$400</td></tr>
+      <tr><td>Network switch</td><td>24-port, gigabit, <b>managed</b>, <b>PoE</b>. Get 48 ports if you'll wire the objects later.</td><td class="num">1</td><td class="num">$300–$600</td></tr>
+      <tr><td>Patch panel</td><td>24-port Cat6</td><td class="num">1</td><td class="num">$50–$100</td></tr>
+      <tr><td>Wall rack</td><td>9U to 12U wall-mount network rack, with a shelf</td><td class="num">1</td><td class="num">$150–$300</td></tr>
+      <tr><td>UPS battery</td><td>1500 VA "line-interactive" UPS</td><td class="num">1</td><td class="num">$200–$350</td></tr>
+      <tr><td>Wi-Fi points</td><td>Ceiling-mount, PoE-powered, same brand as the router</td><td class="num">2</td><td class="num">$120–$250</td></tr>
+      <tr><td>Patch cables</td><td>Short Cat6 cables, 30–50 cm, in two colours</td><td class="num">25</td><td class="num">$3</td></tr>
+
+      <tr class="group"><td colspan="4">Each character screen (×11)</td></tr>
+      <tr><td>TV</td><td>32"–55" depending on the spot. Commercial-rated lasts longer.</td><td class="num">11</td><td class="num">$250–$1,200</td></tr>
+      <tr><td>Mini PC</td><td>Intel N100 mini PC with Windows 11 and a network port</td><td class="num">11</td><td class="num">$180–$260</td></tr>
+      <tr><td>USB wand reader</td><td>13.56 MHz NFC reader, <b>keyboard mode ("HID")</b>, reads NTAG213/215</td><td class="num">11</td><td class="num">$30–$80</td></tr>
+      <tr><td>Speakers</td><td>Small powered speakers, or use the TV's own</td><td class="num">11</td><td class="num">$50–$150</td></tr>
+      <tr><td>Cables and power</td><td>1 m HDMI, USB extension (active if over 3 m), surge-protected power bar</td><td class="num">11</td><td class="num">$40–$70</td></tr>
+      <tr><td>Screen shield</td><td>Clear polycarbonate sheet cut to size (not acrylic, which cracks)</td><td class="num">11</td><td class="num">$60–$180</td></tr>
+
+      <tr class="group"><td colspan="4">Each glowing object (×22)</td></tr>
+      <tr><td>ESP32 board</td><td>"ESP32 DevKit" (ESP32-WROOM-32)</td><td class="num">22</td><td class="num">$10–$15</td></tr>
+      <tr><td>NFC reader board</td><td>PN532 module with I2C mode</td><td class="num">22</td><td class="num">$8–$20</td></tr>
+      <tr><td>LED ring</td><td>WS2812 ring, 16 LEDs</td><td class="num">22</td><td class="num">$6–$15</td></tr>
+      <tr><td>Power adapter</td><td>5 V, 2 A wall adapter with barrel or screw terminals</td><td class="num">22</td><td class="num">$10–$15</td></tr>
+      <tr><td>Small parts</td><td>330 Ω resistor, jumper wires, solder, heat-shrink</td><td class="num">22</td><td class="num">$3–$5</td></tr>
+      <tr><td>Speaker (optional)</td><td>DFPlayer Mini + 3 W speaker, for chimes</td><td class="num">22</td><td class="num">$10–$20</td></tr>
+
+      <tr class="group"><td colspan="4">Counters and lobby</td></tr>
+      <tr><td>Counter device</td><td>Laptop or tablet for the Workshop and the Tavern</td><td class="num">2</td><td class="num">$300–$700</td></tr>
+      <tr><td>Counter wand reader</td><td>Same USB reader as the screens (USB-C version for tablets)</td><td class="num">2</td><td class="num">$30–$80</td></tr>
+      <tr><td>Lobby TV + mini PC</td><td>Same as a character screen, no reader needed</td><td class="num">1</td><td class="num">$450–$1,400</td></tr>
+
+      <tr class="group"><td colspan="4">Tools and spares</td></tr>
+      <tr><td>Label maker</td><td>For both ends of every cable</td><td class="num">1</td><td class="num">$40–$80</td></tr>
+      <tr><td>Network cable tester</td><td>Basic Cat6 tester</td><td class="num">1</td><td class="num">$20–$40</td></tr>
+      <tr><td>Test wands</td><td>NTAG215 stickers or cards, to use as test wands</td><td class="num">20</td><td class="num">$0.50</td></tr>
+      <tr><td>Setup keyboard and mouse</td><td>Plug into each PC while setting it up, then unplug</td><td class="num">1</td><td class="num">$30</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="heads-up">
+    <div class="callout-label"><svg><use href="#i-warn"/></svg>Before you buy 30 of anything</div>
+    <p>Buy <b>one</b> of each reader and <b>one</b> ESP32 kit first and do the <a href="#step7">match test</a>. Some USB readers report chip numbers in a different format. Find out with one, not thirty.</p>
+  </div>
+</section>
+
+<section id="addresses">
+  <p class="eyebrow">Plan and buy</p>
+  <h2>Addresses and the master list</h2>
+
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>Every device on the network gets a house number, called an <b>IP address</b>. Most devices don't care what their number is. But everybody needs to know the <b>main PC's</b> house number to find it, so that one must never change, just like a school's address. You tell the router "always give the main PC number 10."</p>
+  </div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Address</th><th>Who lives there</th><th>How it's set</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap"><code>192.168.10.1</code></td><td>Router</td><td>Router setting</td></tr>
+      <tr><td class="nowrap"><code>192.168.10.10</code></td><td><b>Main PC (the brain)</b></td><td><b>Reserved in the router. Must never change.</b></td></tr>
+      <tr><td class="nowrap"><code>192.168.10.21–.31</code></td><td>Character screens' mini PCs</td><td>Reserved (makes troubleshooting easier)</td></tr>
+      <tr><td class="nowrap"><code>192.168.10.41–.44</code></td><td>Counters, lobby TV, office laptop</td><td>Reserved</td></tr>
+      <tr><td class="nowrap"><code>192.168.10.100+</code></td><td>Glowing objects and anything else</td><td>Automatic</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>You also need three Wi-Fi networks with different names:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Wi-Fi name</th><th>For</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>WW-Game</code></td><td>The 22 glowing objects</td><td><b>Must be 2.4 GHz.</b> ESP32 boards can't see 5 GHz Wi-Fi. Strong password, never shared.</td></tr>
+      <tr><td><code>WW-Staff</code></td><td>Staff tablets and laptops</td><td>Can be on the same network as the game</td></tr>
+      <tr><td><code>Wonderwyld Guest</code></td><td>Families' phones</td><td><b>Kept separate.</b> Internet only. Can't reach the game.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The master list</h3>
+  <p>One row per device. When a screen goes dark on a busy Saturday, this list turns a mystery into a five-minute fix. Here it is pre-filled for Chapter I. Copy it into Excel or Google Sheets and fill in the last columns as you install.</p>
+  <div class="toolbar">
+    <button class="btn" type="button" id="copy-master">Copy master list (for Excel or Sheets)</button>
+    <span class="status" id="copy-master-status" aria-live="polite"></span>
+  </div>
+  <div class="tbl"><table id="master">
+    <thead><tr><th>Station ID</th><th>What</th><th>Where</th><th>Cable</th><th>Address</th></tr></thead>
+    <tbody><tr><td><code>donobaris-study</code></td><td>Donobaris's Study (screen)</td><td>Donobaris's Tower: The opening room: bookshelves, fireplace, a big screen disguised as an enchanted window</td><td class="nowrap">C01</td><td class="nowrap">192.168.10.21</td></tr>
+      <tr><td><code>mirror-elderwood</code></td><td>Enchanted Mirror (screen)</td><td>Elderwood Forest: Two-way mirror on a tree in Elderwood Forest</td><td class="nowrap">C02</td><td class="nowrap">192.168.10.22</td></tr>
+      <tr><td><code>mirror-keep</code></td><td>Enchanted Mirror (screen)</td><td>The Hollow Keep: Cracked mirror near the Hollow Keep</td><td class="nowrap">C03</td><td class="nowrap">192.168.10.23</td></tr>
+      <tr><td><code>rootbeard</code></td><td>Old Rootbeard (screen)</td><td>Elderwood Forest: The biggest tree in Elderwood Forest</td><td class="nowrap">C04</td><td class="nowrap">192.168.10.24</td></tr>
+      <tr><td><code>gribble</code></td><td>Gribble's Stall (screen)</td><td>Goblin's Hollow: A crooked merchant stall in Goblin's Hollow</td><td class="nowrap">C05</td><td class="nowrap">192.168.10.25</td></tr>
+      <tr><td><code>ember</code></td><td>Ember's Nest (screen)</td><td>Dragon's Roost: At the foot of the Dragon's Roost climbing castle</td><td class="nowrap">C06</td><td class="nowrap">192.168.10.26</td></tr>
+      <tr><td><code>merlins-echo</code></td><td>The Echoing Pool (screen)</td><td>The Caverns of Echo: A glowing pool screen deep in the Caverns of Echo</td><td class="nowrap">C07</td><td class="nowrap">192.168.10.27</td></tr>
+      <tr><td><code>whistlebottle</code></td><td>Whistlebottle's Laboratory (screen)</td><td>The Alchemist's Quarter: Behind the cauldron in the Alchemist's Quarter</td><td class="nowrap">C08</td><td class="nowrap">192.168.10.28</td></tr>
+      <tr><td><code>hollow-portrait</code></td><td>The Portrait in the Hall (screen)</td><td>The Hollow Keep: A huge animated portrait inside the Hollow Keep</td><td class="nowrap">C09</td><td class="nowrap">192.168.10.29</td></tr>
+      <tr><td><code>tavern-portrait</code></td><td>Portrait Above the Fireplace (screen)</td><td>The Wandering Wizard: Over the fireplace in The Wandering Wizard tavern</td><td class="nowrap">C10</td><td class="nowrap">192.168.10.30</td></tr>
+      <tr><td><code>compass</code></td><td>The Compass of Evermore (screen)</td><td>Donobaris's Tower: Five-foot illuminated Compass at the top of Donobaris's Tower</td><td class="nowrap">C11</td><td class="nowrap">192.168.10.31</td></tr>
+      <tr><td><code>workshop-counter</code></td><td>Workshop counter (laptop or tablet)</td><td>The Wandmaker's Workshop</td><td class="nowrap">C12</td><td class="nowrap">192.168.10.41</td></tr>
+      <tr><td><code>tavern-counter</code></td><td>Tavern counter (tablet)</td><td>The Wandering Wizard, by the till</td><td class="nowrap">C13</td><td class="nowrap">192.168.10.42</td></tr>
+      <tr><td><code>board</code></td><td>Lobby TV (leaderboard)</td><td>Lobby</td><td class="nowrap">C14</td><td class="nowrap">192.168.10.43</td></tr>
+      <tr><td><code>office</code></td><td>Office laptop (admin dashboard)</td><td>Office</td><td class="nowrap">Wi-Fi</td><td class="nowrap">192.168.10.44</td></tr>
+      <tr><td><code>wifi-1</code></td><td>Wi-Fi point 1</td><td>Ceiling</td><td class="nowrap">C15</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>wifi-2</code></td><td>Wi-Fi point 2</td><td>Ceiling</td><td class="nowrap">C16</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>mooncap</code></td><td>Mooncap Mushroom (glowing object)</td><td>Elderwood Forest: Glowing mushroom at the base of a tree</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>embercap</code></td><td>Embercap Mushroom (glowing object)</td><td>Elderwood Forest: Mushroom ring by the forest path</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>starlight</code></td><td>Starlight Mushroom (glowing object)</td><td>Elderwood Forest: Hidden high on a branch</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>coin-tower</code></td><td>Goblin Coin (Tower Top) (glowing object)</td><td>Dragon's Roost: At the very top of the Dragon's Roost climbing tower</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>coin-moonbounce</code></td><td>Goblin Coin (Moonbounce) (glowing object)</td><td>Goblin's Hollow: High on the wall of Moonbounce Hollow, reachable by bouncing</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>coin-tavern</code></td><td>Goblin Coin (Tavern) (glowing object)</td><td>The Wandering Wizard: Hidden under a tavern bench</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>egg-1</code></td><td>Dragon Egg (Speckled) (glowing object)</td><td>Dragon's Roost: Nest on the rope bridge</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>egg-2</code></td><td>Dragon Egg (Striped) (glowing object)</td><td>Dragon's Roost: Inside the ruined tower climber</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>egg-3</code></td><td>Dragon Egg (Golden) (glowing object)</td><td>Dragon's Roost: At the end of the crawl tunnel</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>stone-amethyst</code></td><td>Amethyst Singing Stone (glowing object)</td><td>The Caverns of Echo: Caverns of Echo, left wall</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>stone-emerald</code></td><td>Emerald Singing Stone (glowing object)</td><td>The Caverns of Echo: Caverns of Echo, by the pool</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>stone-sapphire</code></td><td>Sapphire Singing Stone (glowing object)</td><td>The Caverns of Echo: Caverns of Echo, ceiling arch</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>stone-ruby</code></td><td>Ruby Singing Stone (glowing object)</td><td>The Caverns of Echo: Caverns of Echo, far end</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>moonwater</code></td><td>Jar of Moonwater (glowing object)</td><td>The Alchemist's Quarter: Ingredient shelf, top</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>dragon-pepper</code></td><td>Dragon Pepper (glowing object)</td><td>The Alchemist's Quarter: Ingredient shelf, middle</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>pixie-dust</code></td><td>Pixie Dust (glowing object)</td><td>The Alchemist's Quarter: Ingredient shelf, low (toddler height)</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>letter-desk</code></td><td>Forgotten Letter (glowing object)</td><td>The Hollow Keep: On a dusty desk in the Keep</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>music-box</code></td><td>Little Music Box (glowing object)</td><td>The Hollow Keep: On a windowsill in the Keep</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>small-crown</code></td><td>A Child's Crown (glowing object)</td><td>The Hollow Keep: In a glass case in the Keep</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>honey-jar</code></td><td>Honey Jar (glowing object)</td><td>The Wandering Wizard: Tavern shelf behind the counter (visible, not reachable by staff path)</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>cinnamon-barrel</code></td><td>Cinnamon Barrel (glowing object)</td><td>The Wandering Wizard: Barrel by the tavern door</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr>
+      <tr><td><code>star-sugar</code></td><td>Star-Sugar Tin (glowing object)</td><td>The Wandering Wizard: On the mantel near the portrait</td><td class="nowrap">Wi-Fi</td><td class="nowrap">automatic</td></tr></tbody>
+  </table></div>
+  <script type="text/plain" id="master-csv">Station ID	What	Where	Cable	Address	Patch panel port	Switch port	PC name / serial	Installed	Tested
+donobaris-study	Donobaris's Study (screen)	Donobaris's Tower: The opening room: bookshelves, fireplace, a big screen disguised as an enchanted window	C01	192.168.10.21	1	1			
+mirror-elderwood	Enchanted Mirror (screen)	Elderwood Forest: Two-way mirror on a tree in Elderwood Forest	C02	192.168.10.22	2	2			
+mirror-keep	Enchanted Mirror (screen)	The Hollow Keep: Cracked mirror near the Hollow Keep	C03	192.168.10.23	3	3			
+rootbeard	Old Rootbeard (screen)	Elderwood Forest: The biggest tree in Elderwood Forest	C04	192.168.10.24	4	4			
+gribble	Gribble's Stall (screen)	Goblin's Hollow: A crooked merchant stall in Goblin's Hollow	C05	192.168.10.25	5	5			
+ember	Ember's Nest (screen)	Dragon's Roost: At the foot of the Dragon's Roost climbing castle	C06	192.168.10.26	6	6			
+merlins-echo	The Echoing Pool (screen)	The Caverns of Echo: A glowing pool screen deep in the Caverns of Echo	C07	192.168.10.27	7	7			
+whistlebottle	Whistlebottle's Laboratory (screen)	The Alchemist's Quarter: Behind the cauldron in the Alchemist's Quarter	C08	192.168.10.28	8	8			
+hollow-portrait	The Portrait in the Hall (screen)	The Hollow Keep: A huge animated portrait inside the Hollow Keep	C09	192.168.10.29	9	9			
+tavern-portrait	Portrait Above the Fireplace (screen)	The Wandering Wizard: Over the fireplace in The Wandering Wizard tavern	C10	192.168.10.30	10	10			
+compass	The Compass of Evermore (screen)	Donobaris's Tower: Five-foot illuminated Compass at the top of Donobaris's Tower	C11	192.168.10.31	11	11			
+workshop-counter	Workshop counter (laptop or tablet)	The Wandmaker's Workshop	C12	192.168.10.41	12	12			
+tavern-counter	Tavern counter (tablet)	The Wandering Wizard, by the till	C13	192.168.10.42	13	13			
+board	Lobby TV (leaderboard)	Lobby	C14	192.168.10.43	14	14			
+office	Office laptop (admin dashboard)	Office	Wi-Fi	192.168.10.44					
+wifi-1	Wi-Fi point 1	Ceiling	C15	automatic	15	15			
+wifi-2	Wi-Fi point 2	Ceiling	C16	automatic	16	16			
+mooncap	Mooncap Mushroom (glowing object)	Elderwood Forest: Glowing mushroom at the base of a tree	Wi-Fi	automatic					
+embercap	Embercap Mushroom (glowing object)	Elderwood Forest: Mushroom ring by the forest path	Wi-Fi	automatic					
+starlight	Starlight Mushroom (glowing object)	Elderwood Forest: Hidden high on a branch	Wi-Fi	automatic					
+coin-tower	Goblin Coin (Tower Top) (glowing object)	Dragon's Roost: At the very top of the Dragon's Roost climbing tower	Wi-Fi	automatic					
+coin-moonbounce	Goblin Coin (Moonbounce) (glowing object)	Goblin's Hollow: High on the wall of Moonbounce Hollow, reachable by bouncing	Wi-Fi	automatic					
+coin-tavern	Goblin Coin (Tavern) (glowing object)	The Wandering Wizard: Hidden under a tavern bench	Wi-Fi	automatic					
+egg-1	Dragon Egg (Speckled) (glowing object)	Dragon's Roost: Nest on the rope bridge	Wi-Fi	automatic					
+egg-2	Dragon Egg (Striped) (glowing object)	Dragon's Roost: Inside the ruined tower climber	Wi-Fi	automatic					
+egg-3	Dragon Egg (Golden) (glowing object)	Dragon's Roost: At the end of the crawl tunnel	Wi-Fi	automatic					
+stone-amethyst	Amethyst Singing Stone (glowing object)	The Caverns of Echo: Caverns of Echo, left wall	Wi-Fi	automatic					
+stone-emerald	Emerald Singing Stone (glowing object)	The Caverns of Echo: Caverns of Echo, by the pool	Wi-Fi	automatic					
+stone-sapphire	Sapphire Singing Stone (glowing object)	The Caverns of Echo: Caverns of Echo, ceiling arch	Wi-Fi	automatic					
+stone-ruby	Ruby Singing Stone (glowing object)	The Caverns of Echo: Caverns of Echo, far end	Wi-Fi	automatic					
+moonwater	Jar of Moonwater (glowing object)	The Alchemist's Quarter: Ingredient shelf, top	Wi-Fi	automatic					
+dragon-pepper	Dragon Pepper (glowing object)	The Alchemist's Quarter: Ingredient shelf, middle	Wi-Fi	automatic					
+pixie-dust	Pixie Dust (glowing object)	The Alchemist's Quarter: Ingredient shelf, low (toddler height)	Wi-Fi	automatic					
+letter-desk	Forgotten Letter (glowing object)	The Hollow Keep: On a dusty desk in the Keep	Wi-Fi	automatic					
+music-box	Little Music Box (glowing object)	The Hollow Keep: On a windowsill in the Keep	Wi-Fi	automatic					
+small-crown	A Child's Crown (glowing object)	The Hollow Keep: In a glass case in the Keep	Wi-Fi	automatic					
+honey-jar	Honey Jar (glowing object)	The Wandering Wizard: Tavern shelf behind the counter (visible, not reachable by staff path)	Wi-Fi	automatic					
+cinnamon-barrel	Cinnamon Barrel (glowing object)	The Wandering Wizard: Barrel by the tavern door	Wi-Fi	automatic					
+star-sugar	Star-Sugar Tin (glowing object)	The Wandering Wizard: On the mantel near the portrait	Wi-Fi	automatic					</script>
+</section>
+
+<section id="cables">
+  <p class="eyebrow">Plan and buy</p>
+  <h2>Plan the cable runs</h2>
+  <p>This is the job for your <b>low-voltage cabling contractor</b> (network cables) and your <b>electrician</b> (power outlets). Do it before the trees are built: running a cable into a finished fake tree is miserable.</p>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 890 500" style="min-width:700px" role="img" aria-labelledby="d4t">
+        <title id="d4t">Conceptual floor plan: twelve zones in a grid with the server closet in the middle; every screen has a cable drop to a cable tray that runs back to the closet; glowing objects use Wi-Fi.</title>
+        <!-- trays -->
+        <path class="tray" d="M30 170 H860"/>
+        <path class="tray" d="M30 330 H860"/>
+        <path class="net" d="M337 170 V180"/>
+        <path class="net" d="M337 320 V330"/>
+
+        <!-- row 1 -->
+        <rect class="zone" x="20" y="20" width="205" height="140" rx="10"/>
+        <text class="t" x="34" y="46">Wandmaker's Workshop</text>
+        <text class="s" x="34" y="66">Counter, lobby TV</text>
+        <rect class="net-fill" x="40" y="140" width="12" height="12"/><path class="net" d="M46 152 V170"/>
+        <rect class="net-fill" x="64" y="140" width="12" height="12"/><path class="net" d="M70 152 V170"/>
+
+        <rect class="zone" x="235" y="20" width="205" height="140" rx="10"/>
+        <text class="t" x="249" y="46">Donobaris's Study</text>
+        <text class="s" x="249" y="66">The opening screen</text>
+        <rect class="net-fill" x="255" y="140" width="12" height="12"/><path class="net" d="M261 152 V170"/>
+
+        <rect class="zone" x="450" y="20" width="205" height="140" rx="10"/>
+        <text class="t" x="464" y="46">Elderwood Forest</text>
+        <text class="s" x="464" y="66">Rootbeard, mirror</text>
+        <text class="s" x="464" y="84">3 mushrooms</text>
+        <circle class="obj" cx="476" cy="108" r="7"/><circle class="obj" cx="496" cy="108" r="7"/><circle class="obj" cx="516" cy="108" r="7"/>
+        <rect class="net-fill" x="470" y="140" width="12" height="12"/><path class="net" d="M476 152 V170"/>
+        <rect class="net-fill" x="494" y="140" width="12" height="12"/><path class="net" d="M500 152 V170"/>
+
+        <rect class="zone" x="665" y="20" width="205" height="140" rx="10"/>
+        <text class="t" x="679" y="46">Goblin's Hollow</text>
+        <text class="s" x="679" y="66">Gribble</text>
+        <rect class="net-fill" x="685" y="140" width="12" height="12"/><path class="net" d="M691 152 V170"/>
+
+        <!-- row 2 -->
+        <rect class="zone" x="20" y="180" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="40" y="192" width="12" height="12"/><path class="net" d="M46 192 V170"/>
+        <rect class="net-fill" x="64" y="192" width="12" height="12"/><path class="net" d="M70 192 V170"/>
+        <text class="t" x="34" y="232">The Wandering Wizard</text>
+        <text class="s" x="34" y="252">Portrait, counter</text>
+        <text class="s" x="34" y="270">4 hidden objects</text>
+        <circle class="obj" cx="46" cy="294" r="7"/><circle class="obj" cx="66" cy="294" r="7"/><circle class="obj" cx="86" cy="294" r="7"/><circle class="obj" cx="106" cy="294" r="7"/>
+
+        <rect class="gold" x="235" y="180" width="205" height="140" rx="10"/>
+        <text class="cap" x="337" y="226" text-anchor="middle">BACK OF HOUSE</text>
+        <text class="t" x="337" y="250" text-anchor="middle">Server closet</text>
+        <text class="s" x="337" y="270" text-anchor="middle">brain, switch, router, UPS</text>
+        <text class="s" x="337" y="288" text-anchor="middle">every cable ends here</text>
+
+        <rect class="zone" x="450" y="180" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="470" y="192" width="12" height="12"/><path class="net" d="M476 192 V170"/>
+        <text class="t" x="464" y="232">Dragon's Roost</text>
+        <text class="s" x="464" y="252">Ember</text>
+        <text class="s" x="464" y="270">3 eggs, 1 coin (climbing)</text>
+        <circle class="obj" cx="476" cy="294" r="7"/><circle class="obj" cx="496" cy="294" r="7"/><circle class="obj" cx="516" cy="294" r="7"/><circle class="obj" cx="536" cy="294" r="7"/>
+
+        <rect class="zone" x="665" y="180" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="685" y="192" width="12" height="12"/><path class="net" d="M691 192 V170"/>
+        <text class="t" x="679" y="232">Caverns of Echo</text>
+        <text class="s" x="679" y="252">Merlin's Echo</text>
+        <text class="s" x="679" y="270">4 singing stones</text>
+        <circle class="obj" cx="691" cy="294" r="7"/><circle class="obj" cx="711" cy="294" r="7"/><circle class="obj" cx="731" cy="294" r="7"/><circle class="obj" cx="751" cy="294" r="7"/>
+
+        <!-- row 3 -->
+        <rect class="zone" x="20" y="340" width="205" height="140" rx="10"/>
+        <text class="t" x="34" y="392">Moonbounce Hollow</text>
+        <text class="s" x="34" y="412">No screen</text>
+        <text class="s" x="34" y="430">1 goblin coin (bouncing)</text>
+        <circle class="obj" cx="46" cy="454" r="7"/>
+
+        <rect class="zone" x="235" y="340" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="255" y="352" width="12" height="12"/><path class="net" d="M261 352 V330"/>
+        <text class="t" x="249" y="392">Alchemist's Quarter</text>
+        <text class="s" x="249" y="412">Whistlebottle</text>
+        <text class="s" x="249" y="430">3 potion jars</text>
+        <circle class="obj" cx="261" cy="454" r="7"/><circle class="obj" cx="281" cy="454" r="7"/><circle class="obj" cx="301" cy="454" r="7"/>
+
+        <rect class="zone" x="450" y="340" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="470" y="352" width="12" height="12"/><path class="net" d="M476 352 V330"/>
+        <rect class="net-fill" x="494" y="352" width="12" height="12"/><path class="net" d="M500 352 V330"/>
+        <text class="t" x="464" y="392">The Hollow Keep</text>
+        <text class="s" x="464" y="412">Portrait, mirror</text>
+        <text class="s" x="464" y="430">3 memories</text>
+        <circle class="obj" cx="476" cy="454" r="7"/><circle class="obj" cx="496" cy="454" r="7"/><circle class="obj" cx="516" cy="454" r="7"/>
+
+        <rect class="zone" x="665" y="340" width="205" height="140" rx="10"/>
+        <rect class="net-fill" x="685" y="352" width="12" height="12"/><path class="net" d="M691 352 V330"/>
+        <text class="t" x="679" y="392">Donobaris's Tower</text>
+        <text class="s" x="679" y="412">The Compass (finale)</text>
+
+        <!-- wifi points -->
+        <g>
+          <circle class="wifi-fill" cx="150" cy="170" r="6"/>
+          <path class="wifi" d="M138 160 A 16 16 0 0 1 162 160"/>
+          <text class="s" x="162" y="175">Wi-Fi</text>
+          <circle class="wifi-fill" cx="790" cy="330" r="6"/>
+          <path class="wifi" d="M778 320 A 16 16 0 0 1 802 320"/>
+          <text class="s" x="802" y="335">Wi-Fi</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="what">A made-up layout to show the idea, not to scale. Each blue square is a screen with one cable back to the closet. Each gold dot is an object on Wi-Fi.</span>
+      <span class="chip"><i style="border-color:var(--net)"></i>network cable</span>
+      <span class="chip"><i style="border-color:var(--net);opacity:.35;border-top-width:8px"></i>cable tray in the ceiling</span>
+      <span class="chip"><i class="dash" style="border-color:var(--wifi)"></i>Wi-Fi point</span>
+    </figcaption>
+  </figure>
+
+  <h3>Rules to give your contractors</h3>
+  <ul class="plain">
+    <li><b>One Cat6 cable from every screen location to the closet.</b> No splitting, no daisy-chaining. Each cable can be up to 100 m long.</li>
+    <li><b>Run one spare cable to every zone.</b> It costs little now and saves you later.</li>
+    <li><b>Label both ends</b> with the same code from the master list: <code>C01 rootbeard</code>, <code>C02 mirror-elderwood</code>…</li>
+    <li><b>Leave about 1 m of extra cable coiled</b> inside each tree, so the mini PC can be moved.</li>
+    <li><b>Use conduit or a cable tray.</b> Keep network cables at least 30 cm away from long runs of power cable.</li>
+    <li><b>Put a power outlet inside every tree</b> and near every glowing object, on circuits the electrician can switch off at the end of the day.</li>
+    <li><b>Two ceiling Wi-Fi points</b> wired back to the switch, placed so every glowing object has a strong signal.</li>
+    <li><b>Every tree gets a service door at the back</b> and a vent near the top. Mini PCs and TVs make heat.</li>
+  </ul>
+</section>
+
+<!-- ======================= INSTALL ======================= -->
+
+<section id="step1">
+  <p class="eyebrow step">Step 1</p>
+  <h2>Build the closet</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>The closet is the heart. All the building's cables come home to one shelf. The <b>patch panel</b> is the row of labelled sockets where those cables end. The <b>switch</b> is the power bar for network cables: short cables join each patch panel socket to the switch. The <b>UPS</b> is a big battery so a flicker in the power doesn't reboot the whole kingdom.</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 660 470" style="min-width:560px" role="img" aria-labelledby="d5t">
+        <title id="d5t">Wall rack, top to bottom: patch panel, cable tidy, network switch, router, shelf with the main PC, empty space, and the UPS battery at the bottom.</title>
+        <rect x="60" y="20" width="260" height="430" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="3"/>
+        <rect x="70" y="20" width="10" height="430" fill="var(--line)"/>
+        <rect x="300" y="20" width="10" height="430" fill="var(--line)"/>
+
+        <rect class="box" x="85" y="38" width="210" height="34" rx="4"/>
+        <g fill="var(--net)"><rect x="98" y="50" width="10" height="10"/><rect x="114" y="50" width="10" height="10"/><rect x="130" y="50" width="10" height="10"/><rect x="146" y="50" width="10" height="10"/><rect x="162" y="50" width="10" height="10"/><rect x="178" y="50" width="10" height="10"/><rect x="194" y="50" width="10" height="10"/><rect x="210" y="50" width="10" height="10"/><rect x="226" y="50" width="10" height="10"/><rect x="242" y="50" width="10" height="10"/><rect x="258" y="50" width="10" height="10"/><rect x="274" y="50" width="10" height="10"/></g>
+
+        <path class="net" d="M103 60 C 103 90, 103 100, 103 116"/>
+        <path class="net" d="M135 60 C 135 90, 135 100, 135 116"/>
+        <path class="net" d="M167 60 C 167 90, 167 100, 167 116"/>
+        <path class="net" d="M199 60 C 199 90, 199 100, 199 116"/>
+        <rect x="85" y="80" width="210" height="20" rx="4" fill="var(--sunk)" stroke="var(--line)" opacity=".85"/>
+
+        <rect class="box" x="85" y="108" width="210" height="34" rx="4"/>
+        <text class="t" x="190" y="130" text-anchor="middle">Network switch (PoE)</text>
+
+        <rect class="box" x="85" y="158" width="210" height="34" rx="4"/>
+        <text class="t" x="190" y="180" text-anchor="middle">Router</text>
+
+        <path d="M85 292 H295" stroke="var(--ink-2)" stroke-width="3"/>
+        <rect class="gold" x="110" y="218" width="160" height="72" rx="8"/>
+        <text class="t" x="190" y="250" text-anchor="middle">Main PC</text>
+        <text class="s" x="190" y="270" text-anchor="middle">on a shelf</text>
+
+        <rect x="85" y="306" width="210" height="52" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>
+        <text class="s" x="190" y="337" text-anchor="middle">empty</text>
+
+        <rect class="box" x="85" y="372" width="210" height="64" rx="4"/>
+        <text class="t" x="190" y="409" text-anchor="middle">UPS battery</text>
+
+        <!-- labels -->
+        <path class="lead" d="M300 55 H340"/><text class="t" x="348" y="52">Patch panel</text><text class="s" x="348" y="69">building cables end here, labelled C01, C02…</text>
+        <path class="lead" d="M300 90 H340"/><text class="s" x="348" y="94">short patch cables and a cable tidy</text>
+        <path class="lead" d="M300 125 H340"/><text class="s" x="348" y="129">every device plugs in here</text>
+        <path class="lead" d="M300 175 H340"/><text class="s" x="348" y="179">connects to the internet</text>
+        <path class="lead" d="M300 254 H340"/><text class="s" x="348" y="258">the brain</text>
+        <path class="lead" d="M300 332 H340"/><text class="s" x="348" y="336">room to grow</text>
+        <path class="lead" d="M300 404 H340"/><text class="s" x="348" y="400">heaviest, so it goes at the bottom.</text><text class="s" x="348" y="417">Everything above plugs into it.</text>
+      </svg>
+    </div>
+    <figcaption><span class="what">A small wall rack, from top to bottom.</span></figcaption>
+  </figure>
+
+  <h3>What to do</h3>
+  <ul class="check" data-list="step1">
+    <li><label><input type="checkbox"><span>Pick a closet with airflow (not a sealed cupboard), a lock, and a power outlet on its own circuit.</span></label></li>
+    <li><label><input type="checkbox"><span>Mount the wall rack at chest height. Put the UPS on the bottom, then the shelf with the main PC, then the router, the switch, and the patch panel at the top.</span></label></li>
+    <li><label><input type="checkbox"><span>Contractor: terminate every building cable on the patch panel, in master list order (C01 in port 1, C02 in port 2…).</span></label></li>
+    <li><label><input type="checkbox"><span>Test every cable with the cable tester. Tick it off on the master list.</span></label></li>
+    <li><label><input type="checkbox"><span>Join each patch panel port to the switch port with the same number, using short patch cables. Same numbers means no guessing later.</span></label></li>
+    <li><label><input type="checkbox"><span>Plug the router, switch and main PC into the UPS. Plug the UPS into the wall.</span></label></li>
+  </ul>
+</section>
+
+<section id="step2">
+  <p class="eyebrow step">Step 2</p>
+  <h2>Set up the router</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>The router hands out house numbers and lets the building talk to the internet. You're going to tell it three things: which numbers to use, that the main PC always gets number 10, and which Wi-Fi names to create.</p>
+  </div>
+  <p>Every router's settings pages look different. Look for the words in <b>bold</b> below. If you get stuck, your cabling contractor can do this step in fifteen minutes.</p>
+  <ol class="steps">
+    <li>Plug the internet modem into the router's <b>WAN</b> or <b>Internet</b> port.</li>
+    <li>Plug one of the router's <b>LAN</b> ports into the switch.</li>
+    <li>Connect a laptop to the switch and open the router's admin page (the address is on the router's sticker or in its app). <b>Change the admin password</b> to your own.</li>
+    <li>In <b>LAN settings</b>, set the router's address to <code>192.168.10.1</code> so devices get addresses that start with <code>192.168.10.</code></li>
+    <li>Create the three Wi-Fi networks from the <a href="#addresses">address plan</a>. Make sure <code>WW-Game</code> is <b>2.4 GHz</b> (it can also be on 5 GHz, but 2.4 GHz must be on).</li>
+    <li>Put <code>Wonderwyld Guest</code> on its own <b>guest network</b> or <b>VLAN</b>, so families' phones can reach the internet but not the game.</li>
+    <li>Plug the main PC in (Step 3), then find it in the router's <b>client list</b>, choose <b>DHCP reservation</b> (or "address reservation" or "static lease") and give it <code>192.168.10.10</code>. Do the same for each mini PC as you add them.</li>
+  </ol>
+</section>
+
+<section id="step3">
+  <p class="eyebrow step">Step 3</p>
+  <h2>Set up the brain (main PC)</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>You're going to put the game on the main PC, give it a secret staff PIN, and teach it two habits: <b>start the game by itself</b> whenever the PC turns on, and <b>make a backup copy every night</b>.</p>
+  </div>
+
+  <h3>3a. Windows settings</h3>
+  <ul class="check" data-list="step3a">
+    <li><label><input type="checkbox"><span>Name the PC <code>WW-BRAIN</code> (Settings → System → About → Rename this PC).</span></label></li>
+    <li><label><input type="checkbox"><span>Power: Settings → System → Power → screen and sleep → <b>Never</b> for everything.</span></label></li>
+    <li><label><input type="checkbox"><span>Network: Settings → Network → Ethernet → set the network to <b>Private</b>.</span></label></li>
+    <li><label><input type="checkbox"><span>Windows Update: Settings → Windows Update → Advanced → <b>Active hours</b> covering your opening hours, so it never restarts during the day.</span></label></li>
+    <li><label><input type="checkbox"><span>BIOS: restart, press the setup key (usually <kbd>Del</kbd> or <kbd>F2</kbd>), find <b>"Restore on AC power loss"</b> or <b>"After power failure"</b> and set it to <b>Power On</b>. Now the PC turns itself back on after a power cut.</span></label></li>
+  </ul>
+
+  <h3>3b. Install the two tools</h3>
+  <p>Download and install, clicking Next through the defaults:</p>
+  <ul class="plain">
+    <li><b>Node.js LTS</b> from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>. This is what runs the game.</li>
+    <li><b>Git</b> from <a href="https://git-scm.com" target="_blank" rel="noopener">git-scm.com</a>. This downloads the game and its updates.</li>
+  </ul>
+
+  <h3>3c. Download the game</h3>
+  <p>Right-click the Start button and open <b>Terminal (Admin)</b>. Paste this and press <kbd>Enter</kbd>:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>git clone https://github.com/kasdancompany-debug/wonderwyld.git C:\Wonderwyld</pre><button type="button">Copy</button></div>
+  <p>Everything now lives in <code>C:\Wonderwyld</code>.</p>
+
+  <h3>3d. Set the staff PIN</h3>
+  <p>Staff type this PIN on the Workshop, Tavern and admin screens. Pick something staff can remember but kids can't guess. Replace <code>your-pin-here</code>, then paste:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>Set-Content C:\Wonderwyld\install\staff-pin.txt "your-pin-here"</pre><button type="button">Copy</button></div>
+  <p class="small">This file stays on the main PC only. It's never uploaded to GitHub.</p>
+
+  <h3>3e. Open the door for the screens</h3>
+  <p>Windows blocks other computers from talking to the main PC until you allow it. This lets devices on your private network reach the game:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>New-NetFirewallRule -DisplayName "WonderEngine" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private</pre><button type="button">Copy</button></div>
+
+  <h3>3f. Make it start by itself</h3>
+  <p>This tells Windows to run the game every time the PC turns on, and to restart it if it ever crashes. Paste all of it at once:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>$action   = New-ScheduledTaskAction -Execute "C:\Wonderwyld\install\start-server.bat" -WorkingDirectory "C:\Wonderwyld"
+$trigger  = New-ScheduledTaskTrigger -AtStartup
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName "WonderEngine" -Action $action -Trigger $trigger -Settings $settings -User "SYSTEM" -RunLevel Highest
+Start-ScheduledTask -TaskName "WonderEngine"</pre><button type="button">Copy</button></div>
+
+  <h3>3g. Make a backup every night</h3>
+  <p>The backup copies everyone's progress into <code>OneDrive\Wonderwyld-Backups</code>, with the date in the file name, and keeps the newest 90 copies. Sign in to OneDrive on the main PC first so the backups also go to the cloud. Then paste:</p>
+  <div class="cmd"><div class="where">Terminal on the main PC (not Admin this time)</div><pre>$action  = New-ScheduledTaskAction -Execute "C:\Wonderwyld\install\backup.bat" -WorkingDirectory "C:\Wonderwyld"
+$trigger = New-ScheduledTaskTrigger -Daily -At 11:30pm
+Register-ScheduledTask -TaskName "WonderEngine Backup" -Action $action -Trigger $trigger</pre><button type="button">Copy</button></div>
+  <p class="small">The backup runs while you're signed in to Windows. Leave the main PC signed in (it's locked in the closet), or set it to sign in automatically the same way as the screens in <a href="#step4">Step 4</a>.</p>
+
+  <h3>3h. Check it works</h3>
+  <ul class="check" data-list="step3h">
+    <li><label><input type="checkbox"><span>On the main PC, open <code>http://localhost:8080</code>. You see the Wonderwyld control page.</span></label></li>
+    <li><label><input type="checkbox"><span>On another device on the network, open <code>http://192.168.10.10:8080</code>. Same page. (If not: check 3e and the router reservation.)</span></label></li>
+    <li><label><input type="checkbox"><span>Restart the main PC. Don't sign in. Wait two minutes and refresh the other device. The page is back by itself.</span></label></li>
+    <li><label><input type="checkbox"><span>Open <code>http://192.168.10.10:8080/admin.html</code> and enter your staff PIN. The dashboard loads.</span></label></li>
+  </ul>
+</section>
+
+<section id="step4">
+  <p class="eyebrow step">Step 4</p>
+  <h2>Build a character screen</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>Inside each tree is a TV and a little computer. The little computer's only job is to show one web page, full screen, forever: Rootbeard's page, or Ember's page. The wand reader is plugged into it and types the wand's number like a super-fast keyboard. You do this once per tree; only the name changes.</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 760 530" style="min-width:620px" role="img" aria-labelledby="d6t">
+        <title id="d6t">Cutaway of a tree: TV at kid eye level behind a clear shield, a rune below it with the NFC reader hidden behind, a mini PC on a shelf joined to the TV by HDMI and to the reader by USB, speakers, a power bar, and a network jack with a cable to the closet.</title>
+        <!-- floor -->
+        <path d="M20 490 H740" stroke="var(--ink-2)" stroke-width="2"/>
+        <!-- scale -->
+        <path d="M40 90 V490" stroke="var(--muted)" stroke-width="1.5"/>
+        <path d="M34 490 H46 M34 290 H46 M34 230 H52 M34 90 H46" stroke="var(--muted)" stroke-width="1.5"/>
+        <text class="s" x="52" y="494">0</text>
+        <text class="s" x="52" y="294">1 m</text>
+        <text class="s" x="58" y="234">1.3 m: screen centre</text>
+        <text class="s" x="52" y="94">2 m</text>
+        <!-- tree -->
+        <path class="bark" d="M170 490 C 192 470 200 440 205 400 L 205 120 C 205 70 250 40 350 40 C 450 40 495 70 495 120 L 495 400 C 500 440 508 470 530 490 Z"/>
+        <!-- vent -->
+        <path d="M325 78 H375 M325 88 H375 M325 98 H375" stroke="var(--bark-line)" stroke-width="3" stroke-linecap="round"/>
+        <!-- TV + shield -->
+        <rect class="screen" x="255" y="170" width="190" height="115" rx="4"/>
+        <text class="t" x="350" y="232" text-anchor="middle">TV</text>
+        <rect x="246" y="162" width="208" height="131" rx="6" fill="none" stroke="var(--net)" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- rune -->
+        <circle class="gold" cx="350" cy="345" r="28"/>
+        <path d="M343 328 V362 M343 330 L358 340 L343 350 L360 362" stroke="var(--accent)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- mini PC on shelf -->
+        <path d="M282 442 H418" stroke="var(--bark-line)" stroke-width="4"/>
+        <rect class="box" x="300" y="400" width="100" height="40" rx="6"/>
+        <text class="t" x="350" y="425" text-anchor="middle">Mini PC</text>
+        <!-- HDMI -->
+        <path class="hdmi" d="M318 400 V285"/>
+        <!-- USB -->
+        <path class="usb" d="M382 400 C 382 385 372 378 366 368"/>
+        <!-- power bar -->
+        <rect x="300" y="458" width="100" height="16" rx="4" fill="var(--surface)" stroke="var(--power)" stroke-width="2"/>
+        <path class="pwr" d="M350 458 V440"/>
+        <path class="pwr" d="M400 466 H432 V285"/>
+        <!-- speakers -->
+        <rect class="box" x="220" y="450" width="36" height="26" rx="4"/>
+        <rect class="box" x="444" y="450" width="36" height="26" rx="4"/>
+        <path class="lead" d="M300 430 H238 V450"/>
+        <path class="lead" d="M400 430 H462 V450"/>
+        <!-- network jack -->
+        <rect class="net-fill" x="476" y="462" width="14" height="14" rx="2"/>
+        <path class="net" d="M476 469 H460 Q 452 469 452 430 H400"/>
+        <path class="net" d="M483 476 V506 H700"/>
+        <text class="s" x="560" y="500">network cable to the closet</text>
+        <!-- service door -->
+        <rect x="470" y="300" width="22" height="90" rx="3" fill="none" stroke="var(--bark-line)" stroke-width="2" stroke-dasharray="5 4"/>
+
+        <!-- labels -->
+        <path class="lead" d="M380 90 H560"/><text class="s" x="566" y="94">vent for heat</text>
+        <path class="lead" d="M454 168 H560"/><text class="s" x="566" y="172">clear polycarbonate shield</text>
+        <path class="lead" d="M445 215 H560"/><text class="t" x="566" y="212">TV at kid eye level</text><text class="s" x="566" y="229">centre about 120–140 cm</text>
+        <path class="lead" d="M492 318 H560"/><text class="s" x="566" y="322">service door at the back</text>
+        <path class="lead" d="M378 345 H460 V362 H560"/><text class="t" x="566" y="360">Rune: kids touch here</text><text class="s" x="566" y="377">wand reader hidden right behind it,</text><text class="s" x="566" y="393">through about 1 cm of wood or foam</text>
+        <path class="lead" d="M400 410 H430"/><text class="s" x="566" y="430">mini PC on a shelf</text>
+        <path class="lead" d="M430 410 V426 H560"/>
+        <path class="lead" d="M490 469 H560"/><text class="s" x="566" y="473">network wall jack</text>
+        <path class="lead" d="M220 463 H110"/><text class="s" x="66" y="452">speakers,</text><text class="s" x="66" y="468">aimed at kids</text>
+        <path class="lead" d="M300 474 H270 V486"/>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="what">Inside a tree. Everything plugs into the mini PC, and the mini PC has one cable home to the closet.</span>
+      <span class="chip"><i style="border-color:var(--hdmi)"></i>HDMI</span>
+      <span class="chip"><i style="border-color:var(--usb)"></i>USB</span>
+      <span class="chip"><i style="border-color:var(--power)"></i>power</span>
+      <span class="chip"><i style="border-color:var(--net)"></i>network cable</span>
+    </figcaption>
+  </figure>
+
+  <h3>4a. Put the hardware together</h3>
+  <ul class="check" data-list="step4a">
+    <li><label><input type="checkbox"><span>Mount the TV with its centre about 120–140 cm off the floor, behind the polycarbonate shield.</span></label></li>
+    <li><label><input type="checkbox"><span>Put the mini PC on a shelf behind the TV. Plug in: HDMI to the TV, network cable to the wall jack, power to the power bar.</span></label></li>
+    <li><label><input type="checkbox"><span>Mount the wand reader directly behind the rune, with less than about 1 cm of wood, foam or plastic in front of it. No metal in front of it.</span></label></li>
+    <li><label><input type="checkbox"><span>Plug the reader into the mini PC (use an active USB extension if it's more than 3 m away).</span></label></li>
+    <li><label><input type="checkbox"><span>Connect the speakers. Aim them down toward where kids stand, so neighbouring trees don't drown each other out.</span></label></li>
+  </ul>
+
+  <h3>4b. Test the wand reader</h3>
+  <p>Plug a keyboard and mouse into the mini PC for setup. Open <b>Notepad</b> and tap a test wand on the reader. A number should appear and the cursor should jump to a new line, as if someone typed it and pressed <kbd>Enter</kbd>. That's exactly what the game listens for.</p>
+  <p class="small">Nothing appears? The reader isn't in keyboard mode. Check its manual for "HID", "keyboard emulation" or "keyboard wedge".</p>
+
+  <h3>4c. Windows settings on the mini PC</h3>
+  <ul class="check" data-list="step4c">
+    <li><label><input type="checkbox"><span>Name the PC after its station, like <code>WW-ROOTBEARD</code>. Write it on the master list.</span></label></li>
+    <li><label><input type="checkbox"><span>Power: screen and sleep → <b>Never</b>.</span></label></li>
+    <li><label><input type="checkbox"><span>Notifications: Settings → System → Notifications → <b>Off</b>. A pop-up can steal focus from the game, and then taps get lost.</span></label></li>
+    <li><label><input type="checkbox"><span>Windows Update: <b>Active hours</b> covering your opening hours.</span></label></li>
+    <li><label><input type="checkbox"><span>BIOS: <b>Restore on AC power loss → Power On</b>, same as the main PC.</span></label></li>
+    <li><label><input type="checkbox"><span>Sign in automatically: Settings → Accounts → Sign-in options → turn off "only allow Windows Hello sign-in". Then press <kbd>Win</kbd> + <kbd>R</kbd>, type <code>netplwiz</code>, untick "Users must enter a user name and password", and enter the password once.</span></label></li>
+  </ul>
+
+  <h3>4d. Make it open its page by itself</h3>
+  <ol class="steps">
+    <li>Copy one file, <code>station-kiosk.bat</code>, from the main PC's <code>C:\Wonderwyld\install</code> folder onto a USB stick, and from there to <code>C:\Wonderwyld\station-kiosk.bat</code> on the mini PC.</li>
+    <li>If your main PC isn't at <code>192.168.10.10</code>, open the file in Notepad and change the <code>SERVER</code> line.</li>
+    <li>Press <kbd>Win</kbd> + <kbd>R</kbd>, type <code>shell:startup</code>, press <kbd>Enter</kbd>. A folder opens.</li>
+    <li>Right-click inside it → New → Shortcut. For the location, type the file followed by this screen's station ID from the <a href="#master">master list</a>:</li>
+  </ol>
+  <div class="cmd"><div class="where">Shortcut location (change rootbeard to this screen's ID)</div><pre>C:\Wonderwyld\station-kiosk.bat rootbeard</pre><button type="button">Copy</button></div>
+  <p>Name the shortcut "Wonderwyld screen". Now restart. The mini PC signs in, waits until it can reach the main PC, then opens Rootbeard full screen with videos allowed to play sound.</p>
+
+  <div class="tip">
+    <div class="callout-label"><svg><use href="#i-tip"/></svg>Getting out of full screen</div>
+    <p>Plug in a keyboard and press <kbd>Alt</kbd> + <kbd>F4</kbd>. Unplug the keyboard and mouse when you're done, so nobody can accidentally click away from the game.</p>
+  </div>
+
+  <ul class="check" data-list="step4e">
+    <li><label><input type="checkbox"><span>After a restart, the screen shows its character within about a minute, with no clicking.</span></label></li>
+    <li><label><input type="checkbox"><span>The admin dashboard shows this station <b>green</b>.</span></label></li>
+    <li><label><input type="checkbox"><span>Tap a registered test wand on the rune: the character reacts.</span></label></li>
+  </ul>
+</section>
+
+<section id="step5">
+  <p class="eyebrow step">Step 5</p>
+  <h2>Build a glowing object</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>A glowing object is a tiny computer (the <b>ESP32</b>), a wand reader (the <b>PN532</b>) and a ring of lights, hidden inside a mushroom or an egg. You connect a few wires, then load a small program onto it with three settings: the Wi-Fi name, where the main PC is, and which object it is. After that it just works whenever it has power.</p>
+  </div>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 760 490" style="min-width:640px" role="img" aria-labelledby="d7t">
+        <title id="d7t">Wiring: ESP32 pins 3V3, GND, GPIO21, GPIO22, GPIO4 and GPIO5 go to the PN532 pins VCC, GND, SDA, SCL, IRQ and RSTO. GPIO13 goes through a 330 ohm resistor to the LED ring's data input. A 5 volt adapter powers the ESP32 and the LED ring.</title>
+        <!-- ESP32 -->
+        <rect class="box" x="40" y="40" width="170" height="365" rx="10"/>
+        <text class="t" x="125" y="68" text-anchor="middle">ESP32 board</text>
+        <text class="s" x="125" y="86" text-anchor="middle">pin labels as printed</text>
+        <g class="mono" text-anchor="end">
+          <text class="mono" x="200" y="124">3V3</text>
+          <text class="mono" x="200" y="154">GND</text>
+          <text class="mono" x="200" y="184">GPIO21</text>
+          <text class="mono" x="200" y="214">GPIO22</text>
+          <text class="mono" x="200" y="244">GPIO4</text>
+          <text class="mono" x="200" y="274">GPIO5</text>
+          <text class="mono" x="200" y="324">GPIO13</text>
+          <text class="mono" x="200" y="354">5V (VIN)</text>
+          <text class="mono" x="200" y="384">GND</text>
+        </g>
+        <!-- PN532 -->
+        <rect class="box" x="520" y="60" width="200" height="230" rx="10"/>
+        <text class="t" x="620" y="84" text-anchor="middle">PN532 wand reader</text>
+        <text class="s" x="620" y="102" text-anchor="middle">set its switches to I2C</text>
+        <text class="mono" x="530" y="124">VCC</text>
+        <text class="mono" x="530" y="154">GND</text>
+        <text class="mono" x="530" y="184">SDA</text>
+        <text class="mono" x="530" y="214">SCL</text>
+        <text class="mono" x="530" y="244">IRQ</text>
+        <text class="mono" x="530" y="274">RSTO</text>
+        <!-- LED ring -->
+        <rect class="box" x="520" y="300" width="200" height="100" rx="10"/>
+        <text class="mono" x="530" y="324">DIN</text>
+        <text class="mono" x="530" y="354">5V</text>
+        <text class="mono" x="530" y="384">GND</text>
+        <text class="t" x="708" y="340" text-anchor="end">LED ring</text>
+        <text class="s" x="708" y="358" text-anchor="end">16 lights</text>
+        <!-- wires -->
+        <path class="pwr" d="M210 120 H520"/>
+        <path class="gnd" d="M210 150 H520"/>
+        <path class="data" d="M210 180 H520"/>
+        <path class="data" d="M210 210 H520"/>
+        <path class="data" d="M210 240 H520"/>
+        <path class="data" d="M210 270 H520"/>
+        <path class="data" d="M210 320 H330 L336 310 L346 330 L356 310 L366 330 L376 310 L382 320 H520"/>
+        <text class="s" x="356" y="300" text-anchor="middle">330 Ω resistor</text>
+        <path class="pwr" d="M210 350 H520"/>
+        <path class="gnd" d="M210 380 H520"/>
+        <!-- PSU -->
+        <rect class="gold" x="290" y="425" width="170" height="50" rx="8"/>
+        <text class="t" x="375" y="447" text-anchor="middle">5 V adapter (2 A)</text>
+        <text class="s" x="375" y="465" text-anchor="middle">plugs into the wall</text>
+        <path class="pwr" d="M330 425 V350"/>
+        <circle class="dot" cx="330" cy="350" r="4.5" style="fill:var(--power)"/>
+        <path class="gnd" d="M420 425 V380"/>
+        <circle class="dot" cx="420" cy="380" r="4.5"/>
+        <text class="s" x="336" y="404">+</text>
+        <text class="s" x="426" y="404">−</text>
+      </svg>
+    </div>
+    <figcaption>
+      <span class="what">Every glowing object is wired exactly like this.</span>
+      <span class="chip"><i style="border-color:var(--power)"></i>power (+)</span>
+      <span class="chip"><i style="border-color:var(--ink)"></i>ground (−)</span>
+      <span class="chip"><i style="border-color:var(--hdmi)"></i>signal wires</span>
+    </figcaption>
+  </figure>
+
+  <div class="heads-up">
+    <div class="callout-label"><svg><use href="#i-warn"/></svg>Honest note</div>
+    <p>The program for glowing objects is written but hasn't been tested on real boards yet. Build <b>one</b> object first and follow these steps with it. If something doesn't behave as described, that's the moment to fix the program, before you build 21 more.</p>
+  </div>
+
+  <h3>5a. Install the tools (once, on any laptop)</h3>
+  <ol class="steps">
+    <li>Install the <b>Arduino IDE</b> from <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc/en/software</a>.</li>
+    <li>Open it. Go to <b>Tools → Board → Boards Manager</b>, search <code>esp32</code>, and install <b>"esp32 by Espressif Systems"</b>.</li>
+    <li>Go to <b>Tools → Manage Libraries</b> and install <b>Adafruit PN532</b> and <b>Adafruit NeoPixel</b>.</li>
+  </ol>
+
+  <h3>5b. Set up this object</h3>
+  <ol class="steps">
+    <li>Open <code>hardware\esp32-reader\esp32-reader.ino</code> from your copy of the project.</li>
+    <li>Near the top, change these five lines:</li>
+  </ol>
+  <div class="tbl"><table>
+    <thead><tr><th>Setting</th><th>Change it to</th></tr></thead>
+    <tbody>
+      <tr><td><code>WIFI_SSID</code></td><td><code>WW-Game</code></td></tr>
+      <tr><td><code>WIFI_PASS</code></td><td>The <code>WW-Game</code> Wi-Fi password</td></tr>
+      <tr><td><code>SERVER</code></td><td><code>http://192.168.10.10:8080</code></td></tr>
+      <tr><td><code>STATION_ID</code></td><td>This object's ID from the master list, like <code>mooncap</code> or <code>egg-2</code></td></tr>
+      <tr><td><code>COLOR</code></td><td>Its glow colour. Each object's colour is listed in <code>content\stations.json</code> as <code>led</code>; write <code>#9fb7ff</code> as <code>0x9FB7FF</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <ol class="steps" start="3">
+    <li>Plug the ESP32 into the laptop with a USB cable.</li>
+    <li><b>Tools → Board</b>: choose <b>ESP32 Dev Module</b>. <b>Tools → Port</b>: choose the COM port that appeared.</li>
+    <li>Click <b>Upload</b> (the right-arrow button). If it hangs on "Connecting…", hold the <b>BOOT</b> button on the board until it starts.</li>
+    <li>Open <b>Tools → Serial Monitor</b> and set it to <b>115200 baud</b>. You should see <code>WiFi OK 192.168.10.1xx</code>. Tap a wand: you should see <code>Tag 04A1B2… -&gt; 200</code>.</li>
+    <li>Write the ID and the date on a sticker on the board, then tick it off on the master list.</li>
+  </ol>
+
+  <div class="tip">
+    <div class="callout-label"><svg><use href="#i-tip"/></svg>For the pilot</div>
+    <p>Your laptop is the main PC, so <code>SERVER</code> is your laptop's address. Find it by opening Terminal and typing <code>ipconfig</code>; use the "IPv4 Address", like <code>http://192.168.1.57:8080</code>. Use your home Wi-Fi name and password, and make sure the network is 2.4 GHz.</p>
+  </div>
+
+  <h3>What its lights mean</h3>
+  <div class="lights">
+    <div><i style="background:#3030ff"></i><span><b>Steady blue</b> just after power on: connecting to Wi-Fi.</span></div>
+    <div><i style="background:var(--accent-soft);border-color:var(--accent)"></i><span><b>Gentle breathing glow</b> in its colour: ready for wands.</span></div>
+    <div><i style="background:var(--accent)"></i><span><b>Swirl, then bright</b>: a new find for this kid.</span></div>
+    <div><i style="background:conic-gradient(#ff4d4d,#ffd84d,#4dff88,#4dc3ff,#b04dff,#ff4d4d)"></i><span><b>Rainbow</b>: that was the last one, the quest is ready to hand in.</span></div>
+    <div><i style="background:var(--sunk)"></i><span><b>Soft glow</b>: this kid already found this one.</span></div>
+    <div><i style="background:#ff2a2a"></i><span><b>Three red flashes</b>: wrong order in a puzzle (singing stones or potion).</span></div>
+    <div><i style="background:var(--line)"></i><span><b>Two dim blinks</b>: this kid hasn't been given this quest yet.</span></div>
+    <div><i style="background:#ff6a00"></i><span><b>Four fast orange flashes</b>: can't reach the main PC. A staff problem, not a kid problem.</span></div>
+    <div><i style="background:#8a0000"></i><span><b>Slow red blinking forever</b>: the wand reader board isn't wired right.</span></div>
+  </div>
+</section>
+
+<section id="step6">
+  <p class="eyebrow step">Step 6</p>
+  <h2>Counters and lobby TV</h2>
+  <p>The counters are simpler: any laptop or tablet with a web browser and a USB wand reader.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Where</th><th>Device</th><th>Page to bookmark</th></tr></thead>
+    <tbody>
+      <tr><td>Wandmaker's Workshop</td><td>Laptop or tablet + USB reader</td><td><code>http://192.168.10.10:8080/workshop.html</code></td></tr>
+      <tr><td>The Wandering Wizard</td><td>Tablet + USB reader, next to the till</td><td><code>http://192.168.10.10:8080/tavern.html</code></td></tr>
+      <tr><td>Office</td><td>Any laptop</td><td><code>http://192.168.10.10:8080/admin.html</code></td></tr>
+      <tr><td>Lobby TV</td><td>TV + mini PC, set up like <a href="#step4">Step 4</a></td><td>Startup shortcut: <code>C:\Wonderwyld\station-kiosk.bat board</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="plain">
+    <li>Staff enter the PIN once each time they open a staff page.</li>
+    <li>At the counters, staff click into the "Item ID" box, then tap the wand on the reader. The number types itself in.</li>
+    <li>Connect counter devices to <code>WW-Staff</code> Wi-Fi or a network cable. Never to the guest Wi-Fi.</li>
+  </ul>
+</section>
+
+<section id="step7">
+  <p class="eyebrow step">Step 7</p>
+  <h2>The match test</h2>
+  <div class="eli5">
+    <div class="callout-label"><svg><use href="#i-wand"/></svg>Like you're five</div>
+    <p>Imagine the Workshop reader reads Lily's wand as "04A1B2" but the mushroom reads it as "B2A104". The main PC would think they're two different kids, and every mushroom would say "I don't know this wand." So before anything else, make sure <b>every kind of reader reads the same wand as the same number</b>.</p>
+  </div>
+  <ol class="steps">
+    <li>Take one test wand.</li>
+    <li>Tap it on a <b>USB reader</b> with Notepad open. Write down exactly what appears.</li>
+    <li>Tap it on a <b>glowing object</b> with the Serial Monitor open (Step 5). Compare with the line <code>Tag ……… -&gt; 200</code>.</li>
+    <li>They must match <b>exactly</b>. The glowing objects always use capital letters and digits with no spaces, like <code>04A1B2C3D4E5F6</code>.</li>
+  </ol>
+  <p>If the USB reader shows something else, change the reader's output setting. Most readers have a settings tool or setup cards in the box. You want:</p>
+  <ul class="plain">
+    <li><b>Hexadecimal</b> (letters and numbers), not decimal (numbers only)</li>
+    <li><b>No separators</b> (no spaces, colons or dashes)</li>
+    <li><b>Normal byte order</b> (not reversed)</li>
+    <li><b>Uppercase</b>, with <b>Enter</b> after each read</li>
+  </ul>
+  <div class="heads-up">
+    <div class="callout-label"><svg><use href="#i-warn"/></svg>Don't skip this</div>
+    <p>Do the match test with the exact reader model before buying the rest. Do it again on opening week with every reader. A mismatch is the most likely thing to go wrong in the whole system.</p>
+  </div>
+</section>
+
+<section id="step8">
+  <p class="eyebrow step">Step 8</p>
+  <h2>Bring it to life</h2>
+  <p>Everything is built. Now switch it on in the right order and check every piece.</p>
+
+  <h3>Power-up order</h3>
+  <ol class="journey">
+    <li><div><b>The closet</b><p>UPS, router, switch. Wait one minute for the network to settle.</p></div></li>
+    <li><div><b>The main PC</b><p>Wait two minutes. The game starts by itself.</p></div></li>
+    <li><div><b>The character screens and counters</b><p>Each one waits until it can reach the main PC, then opens its page.</p></div></li>
+    <li><div><b>The glowing objects</b><p>Steady blue while connecting, then the breathing glow.</p></div></li>
+  </ol>
+  <p class="small">In daily life the main PC stays on, so you only switch on 3 and 4. The order matters less then: screens wait for the main PC anyway.</p>
+
+  <h3>Walk-through checklist</h3>
+  <ul class="check" data-list="step8">
+    <li><label><input type="checkbox"><span>Open the admin dashboard. Every station in the <b>Station monitor</b> is green. Anything red: check its power and cable first.</span></label></li>
+    <li><label><input type="checkbox"><span>At the Workshop, register a test wand as "Test Knight".</span></label></li>
+    <li><label><input type="checkbox"><span>Donobaris's Study: the opening plays and sends you to Rootbeard.</span></label></li>
+    <li><label><input type="checkbox"><span>Rootbeard gives the mushroom quest. Each mushroom lights up. Rootbeard celebrates and gives the Compass Needle.</span></label></li>
+    <li><label><input type="checkbox"><span>Gribble, then the three goblin coins: top of the climbing tower, Moonbounce Hollow, under the Tavern bench.</span></label></li>
+    <li><label><input type="checkbox"><span>Ember, then the three eggs in Dragon's Roost.</span></label></li>
+    <li><label><input type="checkbox"><span>Merlin's Echo, then the singing stones in order. Also try a wrong order on purpose: red flashes.</span></label></li>
+    <li><label><input type="checkbox"><span>Whistlebottle, then the three potion jars in order.</span></label></li>
+    <li><label><input type="checkbox"><span>The Hollow King's portrait, then the three memories in the Keep.</span></label></li>
+    <li><label><input type="checkbox"><span>An enchanted mirror tells you to go to the Tower. The Compass plays the ending.</span></label></li>
+    <li><label><input type="checkbox"><span>The Tavern portrait's Secret Recipe quest, then the free donut at the Tavern counter.</span></label></li>
+    <li><label><input type="checkbox"><span>The lobby TV shows Test Knight on the leaderboard.</span></label></li>
+    <li><label><input type="checkbox"><span>Do the <a href="#step7">match test</a> with every reader in the building.</span></label></li>
+    <li><label><input type="checkbox"><span>Pull the main PC's power plug for 10 seconds, then plug it back in. Everything recovers by itself within a few minutes.</span></label></li>
+    <li><label><input type="checkbox"><span>Run a rehearsal with real kids and watch where they get confused.</span></label></li>
+  </ul>
+
+  <h3>Clear the test data before opening day</h3>
+  <p>Test Knight and friends will sit on the leaderboard forever unless you clear them. On the main PC, in Terminal (Admin):</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>Stop-ScheduledTask -TaskName "WonderEngine"
+Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-Item C:\Wonderwyld\data\db.json
+Start-ScheduledTask -TaskName "WonderEngine"</pre><button type="button">Copy</button></div>
+  <p class="small">This deletes every adventurer, so only do it before you open. Last night's backup is still in the backups folder if you change your mind.</p>
+</section>
+
+<!-- ======================= RUN IT ======================= -->
+
+<section id="daily">
+  <p class="eyebrow">Run it</p>
+  <h2>Opening and closing</h2>
+  <div class="two">
+    <div class="card">
+      <h3>Opening</h3>
+      <ul class="check" data-list="open">
+        <li><label><input type="checkbox"><span>Switch on the screens and objects.</span></label></li>
+        <li><label><input type="checkbox"><span>Admin dashboard: all stations green.</span></label></li>
+        <li><label><input type="checkbox"><span>Tap the staff test wand at the Study and one mushroom.</span></label></li>
+        <li><label><input type="checkbox"><span>Workshop and Tavern pages open, PIN entered.</span></label></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Closing</h3>
+      <ul class="check" data-list="close">
+        <li><label><input type="checkbox"><span>Switch off the screens and objects.</span></label></li>
+        <li><label><input type="checkbox"><span>Leave the closet on. The main PC never turns off.</span></label></li>
+        <li><label><input type="checkbox"><span>Wipe the runes and screen shields.</span></label></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Every week</h3>
+      <ul class="check" data-list="week">
+        <li><label><input type="checkbox"><span>Check the backups folder has a new file for every night.</span></label></li>
+        <li><label><input type="checkbox"><span>After closing, let Windows Update run on the main PC, then restart it.</span></label></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Every month</h3>
+      <ul class="check" data-list="month">
+        <li><label><input type="checkbox"><span>Practise a restore on a spare computer (see <a href="#updates">Updates and backups</a>).</span></label></li>
+        <li><label><input type="checkbox"><span>Run the UPS self-test (button on the front).</span></label></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="fix">
+  <p class="eyebrow">Run it</p>
+  <h2>When something breaks</h2>
+  <p>Start with the admin dashboard. It tells you <b>which</b> station is unhappy. This table tells you <b>why</b>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>What you see</th><th>What it means</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>A station is <b>red</b> on the dashboard</td><td>Its computer is off, unplugged, or can't reach the main PC</td><td>Check its power and network cable. Restart its mini PC.</td></tr>
+      <tr><td>A screen shows a black window saying "Waiting for the main PC"</td><td>The main PC is off, or the address in <code>station-kiosk.bat</code> is wrong</td><td>Check the main PC is on. Check the <code>SERVER</code> line.</td></tr>
+      <tr><td>A screen is frozen or blank</td><td>The browser got stuck</td><td>Restart that mini PC. A smart plug makes this a phone tap.</td></tr>
+      <tr><td>Tapping a character does nothing</td><td>The reader is unplugged, or something stole focus from the page</td><td>Reseat the USB cable. Restart the mini PC. Make sure no keyboard or mouse is left plugged in.</td></tr>
+      <tr><td>Every station says "not linked to an adventurer" for a wand you just registered</td><td>Reader number formats don't match</td><td>Do the <a href="#step7">match test</a>.</td></tr>
+      <tr><td>An object flashes <b>orange four times</b></td><td>It can't reach the main PC</td><td>Is <code>WW-Game</code> Wi-Fi up? Is the main PC on?</td></tr>
+      <tr><td>An object blinks <b>red slowly</b> forever</td><td>Its wand reader board isn't wired right</td><td>Check the four PN532 wires and its I2C switches.</td></tr>
+      <tr><td>An object doesn't light at all</td><td>No power</td><td>Check the 5 V adapter and the outlet.</td></tr>
+      <tr><td>Captions show but no video plays</td><td>The video file is missing or misnamed, or the screen wasn't opened by <code>station-kiosk.bat</code></td><td>Check the name against the shot list. Restart the mini PC.</td></tr>
+      <tr><td>Staff pages say "Wrong staff PIN"</td><td>The PIN changed, or it was typed wrong</td><td>Close the tab, reopen it, enter the PIN again.</td></tr>
+      <tr><td>The main PC is completely dead</td><td>Hardware failure</td><td>Set up a new PC with <a href="#step3">Step 3</a>, then restore the newest backup (below). Give it the same address.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="updates">
+  <p class="eyebrow">Run it</p>
+  <h2>Updates and backups</h2>
+
+  <h3>Installing a new version of the game</h3>
+  <p>When new quests, chapters or fixes are pushed to GitHub, install them after closing:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>Stop-ScheduledTask -TaskName "WonderEngine"
+Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force
+cd C:\Wonderwyld
+git pull
+Start-ScheduledTask -TaskName "WonderEngine"</pre><button type="button">Copy</button></div>
+  <p>Then restart the screens so they load the new version.</p>
+
+  <h3>Adding videos</h3>
+  <p>Copy finished clips into <code>C:\Wonderwyld\media\</code> on the main PC, in the folders and with the names from the shot list (<code>docs\SHOT-LIST.md</code>). Screens pick them up the next time they restart.</p>
+
+  <h3>Restoring a backup</h3>
+  <p>Find the backup you want in <code>OneDrive\Wonderwyld-Backups</code> (names look like <code>db-2027-03-14_2330.json</code>). Change the file name in the third line, then:</p>
+  <div class="cmd"><div class="where">Terminal (Admin) on the main PC</div><pre>Stop-ScheduledTask -TaskName "WonderEngine"
+Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force
+Copy-Item "$env:USERPROFILE\OneDrive\Wonderwyld-Backups\db-2027-03-14_2330.json" C:\Wonderwyld\data\db.json -Force
+Start-ScheduledTask -TaskName "WonderEngine"</pre><button type="button">Copy</button></div>
+</section>
+
+<section id="words">
+  <p class="eyebrow">Run it</p>
+  <h2>Words that sound scary</h2>
+  <div class="tbl"><table>
+    <tbody>
+      <tr><td><b>Main PC / the brain</b></td><td>The one computer that keeps every kid's progress and tells every station what to do.</td></tr>
+      <tr><td><b>Station</b></td><td>Anything a kid taps: a character screen or a glowing object. Each has an ID like <code>rootbeard</code>.</td></tr>
+      <tr><td><b>Router</b></td><td>Connects the building to the internet and hands out addresses.</td></tr>
+      <tr><td><b>Switch</b></td><td>A power bar for network cables. Everything plugged in can talk to everything else.</td></tr>
+      <tr><td><b>Patch panel</b></td><td>A labelled row of sockets where the building's cables end.</td></tr>
+      <tr><td><b>Cat6</b></td><td>The kind of network cable to use. Up to 100 m per run.</td></tr>
+      <tr><td><b>PoE</b></td><td>"Power over Ethernet": the switch sends power down the network cable, so Wi-Fi points need no power adapter.</td></tr>
+      <tr><td><b>IP address</b></td><td>A device's house number on the network, like <code>192.168.10.10</code>.</td></tr>
+      <tr><td><b>DHCP reservation</b></td><td>Telling the router "always give this device the same address."</td></tr>
+      <tr><td><b>2.4 GHz</b></td><td>The older, longer-reaching kind of Wi-Fi. ESP32 boards only speak this kind.</td></tr>
+      <tr><td><b>Kiosk mode</b></td><td>A browser showing one page, full screen, with no buttons to click away.</td></tr>
+      <tr><td><b>NFC</b></td><td>The tap-to-read radio in wands, like a tap-to-pay card.</td></tr>
+      <tr><td><b>Chip ID</b></td><td>The serial number in a wand's chip. The only thing a wand "knows."</td></tr>
+      <tr><td><b>ESP32</b></td><td>A tiny, cheap computer the size of a stick of gum. The brain of each glowing object.</td></tr>
+      <tr><td><b>PN532</b></td><td>The little wand reader board inside each glowing object.</td></tr>
+      <tr><td><b>UPS</b></td><td>A battery that keeps the closet running through power flickers.</td></tr>
+      <tr><td><b>Heartbeat</b></td><td>The "I'm still here" message every station sends every 30 seconds. It's how the dashboard knows who's green.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p>Wonderwyld · A Kasdan Co. Adventure. The setup files mentioned here are in the project's <code>install\</code> folder on GitHub: <code>start-server.bat</code>, <code>station-kiosk.bat</code> and <code>backup.bat</code>.</p>
+</footer>
+
+</main>
+</div>
+
+<script>
+  // Copy buttons on command boxes.
+  function copyText(text, onDone, fallbackEl) {
+    try {
+      navigator.clipboard.writeText(text).then(onDone, function () { selectFallback(fallbackEl); });
+    } catch (e) { selectFallback(fallbackEl); }
+  }
+  function selectFallback(el) {
+    if (!el) return;
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  document.querySelectorAll('.cmd').forEach(function (box) {
+    var btn = box.querySelector('button');
+    var pre = box.querySelector('pre');
+    btn.addEventListener('click', function () {
+      copyText(pre.textContent, function () {
+        btn.textContent = 'Copied';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1800);
+      }, pre);
+    });
+  });
+
+  // Master list copy (tab-separated pastes straight into Excel or Sheets).
+  document.getElementById('copy-master').addEventListener('click', function () {
+    var text = document.getElementById('master-csv').textContent.trim();
+    copyText(text, function () {
+      document.getElementById('copy-master-status').textContent = 'Copied. Paste it into a spreadsheet.';
+    }, document.getElementById('master'));
+  });
+
+  // Checklists remember what you've ticked, on this device only.
+  document.querySelectorAll('ul.check').forEach(function (list) {
+    var key = 'ww-install-' + list.dataset.list;
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    var boxes = list.querySelectorAll('input[type=checkbox]');
+    boxes.forEach(function (box, i) {
+      box.id = key + '-' + i;
+      box.checked = saved.indexOf(i) !== -1;
+      box.addEventListener('change', function () {
+        var on = [];
+        boxes.forEach(function (b, j) { if (b.checked) on.push(j); });
+        try { localStorage.setItem(key, JSON.stringify(on)); } catch (e) {}
+      });
+    });
+  });
+
+  // Highlight the current chapter in the contents.
+  var links = {};
+  document.querySelectorAll('nav.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].classList.remove('on'); });
+        var a = links[e.target.id];
+        if (a) a.classList.add('on');
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { io.observe(s); });
+  }
+</script>

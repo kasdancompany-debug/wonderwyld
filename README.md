@@ -6,6 +6,7 @@ A living fantasy world in Sault Ste. Marie that happens to contain an indoor pla
 
 | Doc | What's in it |
 |---|---|
+| [docs/install-guide.html](docs/install-guide.html) | **Installation guide**: how everything connects and how to build, wire and switch it on, step by step, with diagrams ([online version](https://claude.ai/artifact/9idrWP4gKach8pHahKaEbA)) |
 | [docs/STORY.md](docs/STORY.md) | Donobaris, the Compass of Evermore, the Seven Realms, the Hollow King, the opening cinematic, future chapters |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Character stations vs simple stations, wands, readers, the shopping list and build phases |
 | [docs/BUSINESS.md](docs/BUSINESS.md) | Brand family, artifacts and admission pricing, The Wandering Wizard tavern, parties, revenue model, roadmap, legal checklist |
@@ -101,6 +102,7 @@ content/stations.json              realms and every physical station
 content/chapters/01-…json          Chapter I: quests, dialogue, pieces, finale
 server/engine.js                   WonderEngine rules (quest engine, players, media, stats)
 server/api.js                      API routes (shared by the server and the online demo)
+install/                           setup files for the main PC and screens (auto-start, screen launcher, backups)
 server/server.js                   HTTP server, live events, saving
 scripts/shot-list.mjs             generates docs/SHOT-LIST.md from the story (npm run shots)
 scripts/build-demo.mjs             builds the browser-only online demo into dist/ (Vercel)
