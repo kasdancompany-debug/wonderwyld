@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Nunito:wght@400;700&display=swap');
+
+:root {
+  --bg: #0c0a14;
+  --panel: #1a1626;
+  --panel-2: #241f35;
+  --ink: #f3ecd8;
+  --muted: #b3a98f;
+  --gold: #e8c26a;
+  --accent: #7fd6a6;
+  --danger: #ff7a6b;
+  --line: #3a3150;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Nunito, system-ui, sans-serif;
+  min-height: 100vh;
+}
+h1, h2, h3 { font-family: Cinzel, serif; color: var(--gold); margin: 0 0 .5em; }
+h1 { font-family: 'Cinzel Decorative', Cinzel, serif; }
+a { color: var(--gold); }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.muted { color: var(--muted); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+input, select, button {
+  font: inherit; border-radius: 10px; border: 1px solid var(--line);
+  padding: 10px 12px; background: var(--panel-2); color: var(--ink); width: 100%;
+}
+button {
+  cursor: pointer; background: linear-gradient(#e8c26a, #b8913f); color: #1a1206;
+  font-weight: 700; border: none; width: auto;
+}
+button.ghost { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); }
+button:disabled { opacity: .45; cursor: default; }
+
+.msg { padding: 10px 12px; border-radius: 10px; margin-top: 12px; display: none; }
+.msg.ok { display: block; background: #16352a; color: #b9f5d4; }
+.msg.err { display: block; background: #3d1714; color: #ffc6bf; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: .8rem; }
+.runes { font-family: 'Segoe UI Historic', 'Noto Sans Runic', serif; letter-spacing: .2em; }
+
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 400; font-size: .85rem; }

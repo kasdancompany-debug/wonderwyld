@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wandmaker's Workshop</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .arts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 6px; }
+  .art { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; background: var(--panel-2); }
+  .art.on { border-color: var(--gold); box-shadow: 0 0 0 3px #e8c26a33; }
+  .art b { color: var(--gold); font-family: Cinzel, serif; display: block; }
+  .art .price { float: right; color: var(--ink); }
+  .art p { margin: 4px 0 0; font-size: .82rem; color: var(--muted); }
+  .items div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+  code { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪄 The Wandmaker's Workshop</h1>
+  <p class="muted">Front counter. Scan a wand, band, book or medallion into the box below. A scanner types the ID and presses Enter.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Scan an item</h2>
+      <label>Item ID</label><input id="tag" placeholder="scan here..." autofocus>
+      <label>Or adventurer code (from the receipt)</label><input id="code" placeholder="e.g. K7Q2XA">
+      <div class="row" style="margin-top:12px"><button id="lookup">Look up</button></div>
+
+      <h2 style="margin-top:22px">New adventurer</h2>
+      <label>Adventurer name (first name or nickname only)</label><input id="name" placeholder="e.g. Lochlan">
+      <label>Their first item</label>
+      <div class="arts" id="arts"></div>
+      <div class="row" style="margin-top:12px"><button id="register">Begin adventure</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card" id="out">
+      <h2>Adventurer</h2>
+      <p class="muted">Scan an item or enter a code.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { api, esc, staffPin, forgetPin } from './common.js';
+const $ = (id) => document.getElementById(id);
+const { world } = await api('/api/content');
+let artifact = 'wristband';
+let current = null;
+
+$('arts').innerHTML = Object.entries(world.artifacts).map(([id, a]) => `
+  <div class="art ${id === artifact ? 'on' : ''}" data-id="${id}">
+    <b>${esc(a.name)} <span class="price">${a.price ? '$' + a.price.toFixed(2) : 'Included'}</span></b>
+    <p>${esc(a.note)}</p>
+  </div>`).join('');
+$('arts').onclick = (e) => {
+  const el = e.target.closest('.art'); if (!el) return;
+  artifact = el.dataset.id;
+  document.querySelectorAll('.art').forEach((a) => a.classList.toggle('on', a === el));
+};
+
+const msg = (t, ok = true) => { $('msg').className = `msg ${ok ? 'ok' : 'err'}`; $('msg').textContent = t; };
+const call = async (path, body) => {
+  try { return await api(path, body, staffPin()); }
+  catch (e) { if (/PIN/.test(e.message)) forgetPin(); msg(e.message, false); throw e; }
+};
+
+function show(p) {
+  current = p;
+  const url = `${location.origin}/player.html?code=${p.code}`;
+  $('out').innerHTML = `
+    <h2>${esc(p.name)}</h2>
+    <p><span class="pill">${esc(p.rank)}</span> <span class="pill">${p.xp} XP</span> <span class="pill">🪙 ${p.gold}</span>
+       <span class="pill">Compass ${p.pieces.filter((x) => x.held).length}/7</span></p>
+    <p class="muted">Objective: ${esc(p.objective)}</p>
+    <p>Adventurer code: <b>${esc(p.code)}</b> · <a href="${url}" target="_blank">parent page</a></p>
+    <h3>Linked items</h3>
+    <div class="items">${(p.tags || []).map((t) => `
+      <div><span>${esc(t.name)} <code>${esc(t.tagId)}</code></span>
+      <button class="ghost" data-replace="${esc(t.tagId)}">Lost? Replace</button></div>`).join('')}</div>
+    <h3 style="margin-top:18px">Add another item</h3>
+    <p class="muted">Select the item type on the left, scan the new item into the "Item ID" box, then:</p>
+    <button id="link">Link new item to ${esc(p.name)}</button>`;
+}
+
+const lookup = async () => {
+  const p = await call('/api/staff/lookup', $('tag').value.trim() ? { tagId: $('tag').value.trim() } : { code: $('code').value.trim() });
+  show(p); msg(`Found ${p.name}.`);
+};
+$('lookup').onclick = () => lookup().catch(() => {});
+$('tag').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookup().catch(() => { $('name').focus(); }); });
+
+$('register').onclick = async () => {
+  const p = await call('/api/staff/register', { tagId: $('tag').value.trim(), name: $('name').value, artifact });
+  show(await call('/api/staff/lookup', { code: p.code }));
+  msg(`${p.name} begins the adventure! Send them to Donobaris's Study.`);
+  $('tag').value = ''; $('name').value = '';
+};
+
+$('out').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b || !current) return;
+  try {
+    if (b.id === 'link') {
+      await call('/api/staff/link', { code: current.code, tagId: $('tag').value.trim(), artifact });
+      msg(`${world.artifacts[artifact].name} linked to ${current.name}.`);
+    } else if (b.dataset.replace) {
+      const newTagId = prompt('Scan or type the NEW replacement item ID:');
+      if (!newTagId) return;
+      await call('/api/staff/replace', { code: current.code, oldTagId: b.dataset.replace, newTagId });
+      msg('Replaced. The old item no longer works.');
+    }
+    show(await call('/api/staff/lookup', { code: current.code }));
+    $('tag').value = '';
+  } catch {}
+};
+</script>
+</body>
+</html>

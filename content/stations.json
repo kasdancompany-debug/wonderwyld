@@ -1,0 +1,90 @@
+{
+  "realms": {
+    "tower": { "name": "Donobaris's Tower", "numeral": "VII", "colors": ["#120d07", "#4a3517", "#ffcf6e"] },
+    "elderwood": { "name": "Elderwood Forest", "numeral": "I", "colors": ["#0d1f12", "#2e6b3a", "#b8e986"] },
+    "goblins-hollow": { "name": "Goblin's Hollow", "numeral": "II", "colors": ["#1b1a08", "#5f6b1c", "#e5f27a"] },
+    "dragons-roost": { "name": "Dragon's Roost", "numeral": "III", "colors": ["#260a05", "#9c2f17", "#ffb347"] },
+    "caverns": { "name": "The Caverns of Echo", "numeral": "IV", "colors": ["#060b1f", "#223f80", "#9fd0ff"] },
+    "alchemist": { "name": "The Alchemist's Quarter", "numeral": "V", "colors": ["#14061c", "#5d2a75", "#e7a6ff"] },
+    "hollow-keep": { "name": "The Hollow Keep", "numeral": "VI", "colors": ["#0a0b10", "#3a3f52", "#c9d1e8"] },
+    "tavern": { "name": "The Wandering Wizard", "numeral": "", "colors": ["#1c0f06", "#6b3d1a", "#ffd08a"] }
+  },
+
+  "stations": [
+    { "id": "donobaris-study", "kind": "guide", "realm": "tower", "name": "Donobaris's Study", "speaker": "Donobaris", "emoji": "🧙‍♂️",
+      "location": "The opening room: bookshelves, fireplace, a big screen disguised as an enchanted window" },
+    { "id": "mirror-elderwood", "kind": "guide", "realm": "elderwood", "name": "Enchanted Mirror", "speaker": "Donobaris", "emoji": "🪞",
+      "location": "Two-way mirror on a tree in Elderwood Forest" },
+    { "id": "mirror-keep", "kind": "guide", "realm": "hollow-keep", "name": "Enchanted Mirror", "speaker": "Donobaris", "emoji": "🪞",
+      "location": "Cracked mirror near the Hollow Keep" },
+
+    { "id": "rootbeard", "kind": "character", "realm": "elderwood", "name": "Old Rootbeard", "speaker": "Old Rootbeard", "emoji": "🌳",
+      "location": "The biggest tree in Elderwood Forest" },
+    { "id": "gribble", "kind": "character", "realm": "goblins-hollow", "name": "Gribble's Stall", "speaker": "Gribble the Goblin", "emoji": "👺",
+      "location": "A crooked merchant stall in Goblin's Hollow" },
+    { "id": "ember", "kind": "character", "realm": "dragons-roost", "name": "Ember's Nest", "speaker": "Ember", "emoji": "🐉",
+      "location": "At the foot of the Dragon's Roost climbing castle" },
+    { "id": "merlins-echo", "kind": "character", "realm": "caverns", "name": "The Echoing Pool", "speaker": "Merlin's Echo", "emoji": "🔮",
+      "location": "A glowing pool screen deep in the Caverns of Echo" },
+    { "id": "whistlebottle", "kind": "character", "realm": "alchemist", "name": "Whistlebottle's Laboratory", "speaker": "Professor Whistlebottle", "emoji": "⚗️",
+      "location": "Behind the cauldron in the Alchemist's Quarter" },
+    { "id": "hollow-portrait", "kind": "character", "realm": "hollow-keep", "name": "The Portrait in the Hall", "speaker": "The Hollow King", "emoji": "👑",
+      "location": "A huge animated portrait inside the Hollow Keep" },
+    { "id": "tavern-portrait", "kind": "character", "realm": "tavern", "name": "Portrait Above the Fireplace", "speaker": "Donobaris (portrait)", "emoji": "🖼️",
+      "location": "Over the fireplace in The Wandering Wizard tavern" },
+
+    { "id": "compass", "kind": "finale", "realm": "tower", "name": "The Compass of Evermore", "speaker": "Donobaris", "emoji": "🧭",
+      "location": "Five-foot illuminated Compass at the top of Donobaris's Tower" },
+
+    { "id": "mooncap", "kind": "object", "realm": "elderwood", "name": "Mooncap Mushroom", "emoji": "🍄", "led": "#9fb7ff",
+      "location": "Glowing mushroom at the base of a tree", "idle": "The mushroom glows faintly, like it's waiting for someone. Maybe Old Rootbeard knows why." },
+    { "id": "embercap", "kind": "object", "realm": "elderwood", "name": "Embercap Mushroom", "emoji": "🍄", "led": "#ff8a3d",
+      "location": "Mushroom ring by the forest path", "idle": "This mushroom is warm to the touch! Old Rootbeard might be looking for it." },
+    { "id": "starlight", "kind": "object", "realm": "elderwood", "name": "Starlight Mushroom", "emoji": "🍄", "led": "#fff3a8",
+      "location": "Hidden high on a branch", "idle": "Tiny stars twinkle on its cap. Somebody in the forest has lost this." },
+
+    { "id": "coin-tower", "kind": "object", "realm": "dragons-roost", "name": "Goblin Coin (Tower Top)", "emoji": "🪙", "led": "#ffd84a",
+      "location": "At the very top of the Dragon's Roost climbing tower", "idle": "A goblin coin, stuck up here! It smells faintly of sandwiches." },
+    { "id": "coin-moonbounce", "kind": "object", "realm": "goblins-hollow", "name": "Goblin Coin (Moonbounce)", "emoji": "🪙", "led": "#ffd84a",
+      "location": "High on the wall of Moonbounce Hollow, reachable by bouncing", "idle": "A goblin coin, bouncing gently. Gribble would want this back." },
+    { "id": "coin-tavern", "kind": "object", "realm": "tavern", "name": "Goblin Coin (Tavern)", "emoji": "🪙", "led": "#ffd84a",
+      "location": "Hidden under a tavern bench", "idle": "A goblin coin under the bench. Classic Gribble." },
+
+    { "id": "egg-1", "kind": "object", "realm": "dragons-roost", "name": "Dragon Egg (Speckled)", "emoji": "🥚", "led": "#ff6b3d",
+      "location": "Nest on the rope bridge", "idle": "A warm, speckled egg. It wobbles. Ember must be worried sick." },
+    { "id": "egg-2", "kind": "object", "realm": "dragons-roost", "name": "Dragon Egg (Striped)", "emoji": "🥚", "led": "#ffb347",
+      "location": "Inside the ruined tower climber", "idle": "A striped dragon egg, humming softly." },
+    { "id": "egg-3", "kind": "object", "realm": "dragons-roost", "name": "Dragon Egg (Golden)", "emoji": "🥚", "led": "#ffe066",
+      "location": "At the end of the crawl tunnel", "idle": "A golden egg, glowing from the inside." },
+
+    { "id": "stone-amethyst", "kind": "object", "realm": "caverns", "name": "Amethyst Singing Stone", "emoji": "💜", "led": "#b06bff",
+      "location": "Caverns of Echo, left wall", "idle": "The stone hums a low note... Hmmmm." },
+    { "id": "stone-emerald", "kind": "object", "realm": "caverns", "name": "Emerald Singing Stone", "emoji": "💚", "led": "#3ddc84",
+      "location": "Caverns of Echo, by the pool", "idle": "The stone sings a bright note... Laaa." },
+    { "id": "stone-sapphire", "kind": "object", "realm": "caverns", "name": "Sapphire Singing Stone", "emoji": "💙", "led": "#3d8bff",
+      "location": "Caverns of Echo, ceiling arch", "idle": "The stone rings softly... Dinnng." },
+    { "id": "stone-ruby", "kind": "object", "realm": "caverns", "name": "Ruby Singing Stone", "emoji": "❤️", "led": "#ff3d5a",
+      "location": "Caverns of Echo, far end", "idle": "The stone booms a deep note... BOMMM." },
+
+    { "id": "moonwater", "kind": "object", "realm": "alchemist", "name": "Jar of Moonwater", "emoji": "🫙", "led": "#cfe3ff",
+      "location": "Ingredient shelf, top", "idle": "Moonwater sloshes silently. An alchemist would know what it's for." },
+    { "id": "dragon-pepper", "kind": "object", "realm": "alchemist", "name": "Dragon Pepper", "emoji": "🌶️", "led": "#ff4a1c",
+      "location": "Ingredient shelf, middle", "idle": "Dragon Pepper. Do NOT lick it." },
+    { "id": "pixie-dust", "kind": "object", "realm": "alchemist", "name": "Pixie Dust", "emoji": "✨", "led": "#ff9ef0",
+      "location": "Ingredient shelf, low (toddler height)", "idle": "Pixie Dust giggles when you get close." },
+
+    { "id": "letter-desk", "kind": "object", "realm": "hollow-keep", "name": "Forgotten Letter", "emoji": "📜", "led": "#c9d1e8",
+      "location": "On a dusty desk in the Keep", "idle": "A sealed letter, addressed to someone called Rosalind." },
+    { "id": "music-box", "kind": "object", "realm": "hollow-keep", "name": "Little Music Box", "emoji": "🎶", "led": "#e0c8ff",
+      "location": "On a windowsill in the Keep", "idle": "A tiny music box, wound tight but silent." },
+    { "id": "small-crown", "kind": "object", "realm": "hollow-keep", "name": "A Child's Crown", "emoji": "👑", "led": "#ffe7a3",
+      "location": "In a glass case in the Keep", "idle": "A very small crown. Too small for a king." },
+
+    { "id": "honey-jar", "kind": "object", "realm": "tavern", "name": "Honey Jar", "emoji": "🍯", "led": "#ffc23d",
+      "location": "Tavern shelf behind the counter (visible, not reachable by staff path)", "idle": "A jar of golden honey. Smells like a secret." },
+    { "id": "cinnamon-barrel", "kind": "object", "realm": "tavern", "name": "Cinnamon Barrel", "emoji": "🛢️", "led": "#c96a2b",
+      "location": "Barrel by the tavern door", "idle": "A barrel of cinnamon sticks. Someone's been sneaking these." },
+    { "id": "star-sugar", "kind": "object", "realm": "tavern", "name": "Star-Sugar Tin", "emoji": "⭐", "led": "#fff6c2",
+      "location": "On the mantel near the portrait", "idle": "A tin labeled STAR-SUGAR, DO NOT TOUCH. Hmm." }
+  ]
+}

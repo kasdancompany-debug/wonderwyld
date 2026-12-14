@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonderwyld Station</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Full-screen kiosk page. Runs on every character screen, and doubles as a
+     preview of the small no-screen objects (their real version is an LED + speaker). */
+  html, body { height: 100%; overflow: hidden; cursor: none; }
+  body { background: radial-gradient(ellipse at 50% 30%, var(--c2), var(--c1) 70%); }
+  #bgvideo, #fxvideo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #bgvideo { display: none; }
+  #fxvideo { display: none; z-index: 2; background: #000; }
+  canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .flash { position: fixed; inset: 0; z-index: 6; background: var(--c3); opacity: 0; pointer-events: none; }
+  .flash.go { animation: flash .7s; }
+  @keyframes flash { 10% { opacity: .5; } 100% { opacity: 0; } }
+
+  .realm { position: fixed; top: 3vh; left: 0; right: 0; z-index: 3; text-align: center; font-family: Cinzel, serif; color: var(--c3); letter-spacing: .3em; font-size: 2vh; opacity: .75; text-transform: uppercase; }
+  .stage { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; padding: 6vh 5vw 30vh; }
+  .portrait { font-size: 26vh; line-height: 1; filter: grayscale(.5) brightness(.65); transform: scale(.92); transition: all .8s cubic-bezier(.2,1.6,.4,1); }
+  .awake .portrait { filter: drop-shadow(0 0 4vh var(--c3)); transform: scale(1.04); }
+  .title { font-family: 'Cinzel Decorative', serif; font-size: 5vh; color: var(--c3); text-shadow: 0 0 2vh #000; margin-top: 1.5vh; }
+  .prompt { font-family: Cinzel, serif; font-size: 3vh; opacity: .85; margin-top: 1vh; animation: pulse 2.5s infinite; }
+  .awake .prompt { display: none; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .dialog { position: fixed; left: 5vw; right: 5vw; bottom: 4vh; z-index: 4; display: none; background: rgba(10,8,18,.85); border: .3vh solid var(--c3); border-radius: 2vh; padding: 2.6vh 3.6vh; font-size: 3.1vh; line-height: 1.4; text-align: left; backdrop-filter: blur(6px); max-height: 52vh; overflow: hidden; }
+  .awake .dialog { display: block; }
+  .who { font-family: Cinzel, serif; color: var(--c3); font-size: 2.5vh; margin-bottom: 1vh; display: flex; justify-content: space-between; gap: 2vw; }
+  .extra { color: var(--gold); margin-top: 1.4vh; font-weight: 700; }
+  .objective { margin-top: 1.4vh; padding: 1vh 1.6vh; border-radius: 1vh; background: rgba(255,255,255,.06); font-size: 2.4vh; }
+  .objective b { color: var(--c3); font-family: Cinzel, serif; }
+  .dots { display: flex; gap: 1vh; margin-top: 1.4vh; }
+  .dots i { width: 2.2vh; height: 2.2vh; border-radius: 50%; border: .3vh solid var(--c3); }
+  .dots i.on { background: var(--c3); box-shadow: 0 0 1.5vh var(--c3); }
+
+  .reward { position: fixed; top: 8vh; right: 5vw; z-index: 5; text-align: center; opacity: 0; transform: scale(.3) rotate(-25deg); transition: all 1s cubic-bezier(.2,1.6,.4,1); }
+  .reward.show { opacity: 1; transform: none; }
+  .reward .icon { font-size: 15vh; filter: drop-shadow(0 0 3vh var(--c3)); }
+  .reward small { display: block; font-family: Cinzel, serif; font-size: 2.4vh; color: var(--c3); }
+  .xp { position: fixed; top: 8vh; left: 5vw; z-index: 5; font-family: 'Cinzel Decorative', serif; font-size: 8vh; color: var(--gold); opacity: 0; text-shadow: 0 0 2vh #000; }
+  .xp.show { animation: rise 2.8s ease-out forwards; }
+  .xp .rankup { font-size: 3.6vh; font-family: Cinzel, serif; }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(4vh) scale(.6); } 20% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6vh); } }
+
+  /* Object preview: a glowing orb standing in for the LED */
+  .orb { width: 34vh; height: 34vh; border-radius: 50%; margin: 0 auto; display: grid; place-items: center; font-size: 15vh;
+         background: radial-gradient(circle, var(--led) 0%, transparent 70%); opacity: .35; transition: opacity .4s, transform .4s; animation: breathe 4s infinite; }
+  @keyframes breathe { 50% { transform: scale(1.06); } }
+  .fx-found .orb, .fx-celebrate .orb { opacity: 1; animation: pop .7s; }
+  .fx-already .orb { opacity: .7; }
+  .fx-wrong .orb { --led: #ff2a2a; opacity: .9; animation: shake .45s; }
+  .fx-locked .orb, .fx-idle .orb { opacity: .55; }
+  @keyframes pop { 40% { transform: scale(1.35); } }
+  @keyframes shake { 25% { transform: translateX(-2vh); } 50% { transform: translateX(2vh); } 75% { transform: translateX(-1vh); } }
+  .fx-celebrate .portrait.compass { animation: spin 3s ease-out; }
+  @keyframes spin { to { transform: rotate(720deg) scale(1.1); } }
+
+  .sid { position: fixed; bottom: 1vh; right: 1vw; z-index: 7; font-size: 1.4vh; opacity: .3; }
+</style>
+</head>
+<body>
+<video id="bgvideo" muted loop playsinline></video>
+<video id="fxvideo" playsinline></video>
+<canvas id="fx"></canvas>
+<div class="flash" id="flash"></div>
+<div class="realm" id="realm"></div>
+
+<div class="stage">
+  <div>
+    <div id="visual"></div>
+    <div class="title" id="title"></div>
+    <div class="prompt" id="prompt">Touch your wand to the rune</div>
+  </div>
+</div>
+
+<div class="xp" id="xp"></div>
+<div class="reward" id="reward"></div>
+<div class="dialog" id="dialog">
+  <div class="who"><span id="who"></span><span id="player"></span></div>
+  <div id="text"></div>
+  <div class="dots" id="dots"></div>
+  <div class="extra" id="extra"></div>
+  <div class="objective" id="objective"></div>
+</div>
+<div class="sid" id="sid"></div>
+
+<script type="module">
+import { api, listen, onTagScan, chime, esc } from './common.js';
+
+const $ = (id) => document.getElementById(id);
+const stationId = new URLSearchParams(location.search).get('id') || 'donobaris-study';
+const { world, stations: S } = await api('/api/content');
+const station = S.stations.find((s) => s.id === stationId);
+if (!station) {
+  document.body.innerHTML = `<div class="wrap"><h1>Unknown station "${esc(stationId)}"</h1></div>`;
+  throw new Error('unknown station');
+}
+const realm = S.realms[station.realm];
+const isObject = station.kind === 'object';
+
+// ---- look ----
+const root = document.documentElement.style;
+realm.colors.forEach((c, i) => root.setProperty(`--c${i + 1}`, c));
+root.setProperty('--led', station.led || realm.colors[2]);
+document.title = station.name;
+$('realm').textContent = `${realm.numeral ? realm.numeral + ' · ' : ''}${realm.name}`;
+$('title').textContent = station.name;
+$('sid').textContent = stationId;
+$('visual').innerHTML = isObject
+  ? `<div class="orb">${station.emoji}</div>`
+  : `<div class="portrait ${station.kind === 'finale' ? 'compass' : ''}">${station.emoji}</div>`;
+$('prompt').textContent = {
+  guide: 'Touch your wand to the mirror to speak with Donobaris',
+  finale: 'Touch your wand to the Compass',
+  object: 'Touch your wand here',
+}[station.kind] || `Touch your wand to wake ${station.speaker}`;
+if (station.id === 'donobaris-study') $('prompt').textContent = 'Touch your wand to the rune to begin your adventure';
+
+// ---- media engine: drop clips into media/<station-id>/ ----
+// The server suggests clips most-specific first (e.g. "offer-missing-mushrooms", then "offer").
+// The first one that exists plays; if none exist, the built-in animation is used.
+const exists = new Map();
+async function has(url) {
+  if (!exists.has(url)) exists.set(url, fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
+  return exists.get(url);
+}
+async function firstClip(names) {
+  for (const n of names || []) {
+    const url = `/media/${stationId}/${n}.mp4`;
+    if (await has(url)) return url;
+  }
+  return null;
+}
+const idleUrl = await firstClip(['idle']);
+if (idleUrl) {
+  const v = $('bgvideo');
+  v.src = idleUrl; v.style.display = 'block'; v.play().catch(() => {});
+  $('visual').style.visibility = 'hidden';
+}
+let clipEndsAt = 0;
+async function playClip(names) {
+  const url = await firstClip(names);
+  if (!url) return 0;
+  const v = $('fxvideo');
+  v.src = url; v.style.display = 'block';
+  v.onended = () => { v.style.display = 'none'; };
+  await v.play().catch(() => { v.style.display = 'none'; });
+  return (v.duration || 0) * 1000;
+}
+
+// ---- the reader on this station's PC, and device health ----
+onTagScan((tagId) => api('/api/tap', { tagId, stationId }).catch(console.error));
+const beat = () => api('/api/heartbeat', { stationId }).catch(() => {});
+beat(); setInterval(beat, 30000);
+
+// ---- react to taps from any source (USB reader, ESP32, simulator) ----
+const queue = [];
+let busy = false;
+listen((ev) => {
+  if (ev.stationId !== stationId || ev.kind === 'debounce') return;
+  queue.push(ev);
+  if (!busy) next();
+});
+
+async function next() {
+  const ev = queue.shift();
+  if (!ev) { busy = false; return; }
+  busy = true;
+  const clipMs = await show(ev);
+  const words = (ev.dialog || '').split(' ').length;
+  // Long enough to read (or for the clip to finish); shorter when kids are waiting.
+  let ms = Math.max(clipMs, Math.min(25000, 3000 + words * 280));
+  if (isObject) ms = 3500;
+  if (queue.length) ms = Math.min(ms, 6000);
+  setTimeout(() => { reset(); setTimeout(next, 400); }, ms);
+}
+
+function reset() {
+  document.body.className = '';
+  $('reward').classList.remove('show');
+}
+
+async function show(ev) {
+  reset();
+  void document.body.offsetWidth;
+  document.body.classList.add('awake', `fx-${ev.effect}`);
+  if (['found', 'celebrate'].includes(ev.effect)) {
+    $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+    burst(ev.effect === 'celebrate' ? 260 : 120);
+  }
+  chime({ celebrate: 'big', found: 'good', wrong: 'wrong', glow: 'soft' }[ev.effect] || 'soft');
+
+  $('who').textContent = isObject ? station.name : ev.speaker;
+  $('player').textContent = ev.player ? `${ev.player.name} · ${ev.player.rank} · ${ev.player.xp} XP` : '';
+  typeText($('text'), ev.dialog || '');
+  $('extra').textContent = ev.extra || (ev.title ? `New title: ${ev.title}!` : '');
+  $('objective').style.display = ev.objective ? 'block' : 'none';
+  $('objective').innerHTML = ev.objective ? `<b>Current objective:</b> ${esc(ev.objective)}` : '';
+  $('dots').innerHTML = ev.progress
+    ? Array.from({ length: ev.progress.total }, (_, i) => `<i class="${i < ev.progress.found ? 'on' : ''}"></i>`).join('')
+    : '';
+
+  if (ev.piece) {
+    $('reward').innerHTML = `<div class="icon">${ev.piece.icon}</div><small>${esc(ev.piece.name)}</small>`;
+    setTimeout(() => $('reward').classList.add('show'), 400);
+  }
+  if (ev.xp) {
+    $('xp').innerHTML = `+${ev.xp} XP${ev.rankUp ? `<div class="rankup">You are now a ${esc(ev.rankUp)}!</div>` : ''}`;
+    $('xp').classList.remove('show'); void $('xp').offsetWidth; $('xp').classList.add('show');
+  }
+  return playClip(ev.clips);
+}
+
+function typeText(el, text) {
+  el.textContent = '';
+  let i = 0;
+  const tick = () => { el.textContent = text.slice(0, (i += 2)); if (i < text.length) setTimeout(tick, 22); };
+  tick();
+}
+
+// ---- fireflies and spell sparks ----
+const cv = $('fx');
+const g = cv.getContext('2d');
+let sparks = [];
+const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener('resize', resize); resize();
+for (let i = 0; i < 55; i++) sparks.push({ x: Math.random() * cv.width, y: Math.random() * cv.height, vx: (Math.random() - .5) * .4, vy: (Math.random() - .5) * .4, r: Math.random() * 2 + 1, life: Infinity, a: Math.random() * 6 });
+function burst(n) {
+  const cx = cv.width / 2, cy = cv.height * .35;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2, sp = Math.random() * 9 + 2;
+    sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: Math.random() * 3 + 1, life: 70 + Math.random() * 40, a: 0 });
+  }
+}
+const sparkColor = getComputedStyle(document.documentElement).getPropertyValue('--led').trim();
+(function loop() {
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = sparkColor;
+  sparks = sparks.filter((s) => s.life > 0);
+  for (const s of sparks) {
+    s.x += s.vx; s.y += s.vy; s.a += .05;
+    if (s.life !== Infinity) { s.life--; s.vx *= .97; s.vy = s.vy * .97 + .05; }
+    else { if (s.x < 0 || s.x > cv.width) s.vx *= -1; if (s.y < 0 || s.y > cv.height) s.vy *= -1; }
+    g.globalAlpha = s.life === Infinity ? .3 + .3 * Math.sin(s.a) : Math.min(1, s.life / 40);
+    g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill();
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

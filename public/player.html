@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventurer Page</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .wrap { max-width: 640px; }
+  .pieces { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; margin: 12px 0; }
+  .pieces div { background: var(--panel-2); border-radius: 10px; padding: 8px 2px; opacity: .3; font-size: .65rem; }
+  .pieces div.on { opacity: 1; border: 1px solid var(--gold); }
+  .pieces b { display: block; font-size: 1.5rem; }
+  .q { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); gap: 8px; font-size: .95rem; }
+  .log div { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" id="card"><p class="muted">Opening the Book of Evermore…</p></div></div>
+<script type="module">
+import { api, esc } from './common.js';
+const code = new URLSearchParams(location.search).get('code') || '';
+const status = { complete: '✅', active: '🔎', 'not-started': '·' };
+try {
+  const p = await api(`/api/player?code=${encodeURIComponent(code)}`);
+  document.getElementById('card').innerHTML = `
+    <p class="muted" style="margin:0">Wonderwyld · The Chronicles of Donobaris</p>
+    <h1>${esc(p.name)}</h1>
+    <p><span class="pill">${esc(p.rank)}</span> <span class="pill">${p.xp} XP</span> <span class="pill">🪙 ${p.gold} gold</span>
+      ${p.titles.map((t) => `<span class="pill">${esc(t)}</span>`).join(' ')}</p>
+    <p class="muted">${p.nextRank ? `${p.nextRank.min - p.xp} XP to become a ${esc(p.nextRank.name)}.` : 'The highest rank in the kingdom!'}</p>
+    <p><b>Current objective:</b> ${esc(p.objective)}</p>
+    <h3>The Compass of Evermore</h3>
+    <div class="pieces">${p.pieces.map((x) => `<div class="${x.held ? 'on' : ''}"><b>${x.icon}</b>${esc(x.name.replace('The ', ''))}</div>`).join('')}</div>
+    <h3>Quests</h3>
+    ${p.quests.map((q) => `<div class="q"><span>${status[q.state]} ${esc(q.title)}${q.optional ? ' <small class="muted">(secret)</small>' : ''}<br><small class="muted">${esc(q.realm)}</small></span>
+      <span class="muted">${q.state === 'active' ? `${q.found}/${q.total}` : q.state === 'complete' ? 'done' : ''}</span></div>`).join('')}
+    <p style="margin-top:14px">${p.badges.map((b) => `<span class="pill">${b.icon} ${esc(b.name)}</span>`).join(' ') || '<span class="muted">No badges yet</span>'}</p>
+    <p class="muted">Items: ${p.artifacts.map(esc).join(', ')} · Visits: ${p.visits}</p>
+    <h3>Adventure log</h3>
+    <div class="log">${p.log.map((l) => `<div>${new Date(l.t).toLocaleString()} · ${esc(l.text)}</div>`).join('') || '<div class="muted">The adventure begins!</div>'}</div>
+    <p class="muted" style="margin-top:16px">Bring your wand or band back any time. Donobaris remembers everything.</p>`;
+} catch (e) {
+  document.getElementById('card').innerHTML = `<h2>Adventurer not found</h2><p class="muted">${esc(e.message)}</p>`;
+}
+</script>
+</body>
+</html>

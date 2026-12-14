@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WonderEngine Admin</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .wrap { max-width: 1300px; }
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .tile b { display: block; font-size: 1.9rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: .85rem; }
+  .hours { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: 10px; }
+  .hours div { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+  .hours div span { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: .7rem; color: var(--muted); }
+  .st { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .st .k { margin-left: auto; color: var(--muted); font-size: .75rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .online { background: #3ddc84; box-shadow: 0 0 6px #3ddc84; }
+  .offline { background: var(--danger); }
+  .never { background: #555; }
+  .realm-h { font-family: Cinzel, serif; color: var(--gold); margin: 12px 0 4px; font-size: .9rem; }
+  .stations { columns: 2 300px; }
+  .stations > div { break-inside: avoid; }
+  .bar { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--gold); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .actions input { width: 80px; padding: 6px 8px; }
+  .actions button { padding: 6px 10px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between">
+    <div><h1 style="margin:0">WonderEngine</h1><p class="muted" style="margin:4px 0 16px">Kasdan Co. Entertainment Systems · <span id="day"></span></p></div>
+    <span class="pill" id="live">connecting…</span>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid">
+    <div class="card"><h2>Taps by hour</h2><div class="hours" id="hours"></div><div style="height:22px"></div></div>
+    <div class="card"><h2>Quest progress (all adventurers)</h2><table id="quests"></table></div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h2>Station monitor</h2>
+      <p class="muted" style="margin-top:0">Online = checked in during the last 90 seconds. Grey = never seen since the server started.</p>
+      <div class="stations" id="stations"></div>
+    </div>
+    <div class="card"><h2>Adventurers</h2>
+      <div class="row"><input id="q" placeholder="Search by name or code" style="flex:1"><button id="search">Search</button></div>
+      <table id="players" style="margin-top:10px"></table>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { api, listen, esc, staffPin, forgetPin } from './common.js';
+const $ = (id) => document.getElementById(id);
+const call = async (path, body) => {
+  try { return await api(path, body, staffPin()); }
+  catch (e) { if (/PIN/.test(e.message)) forgetPin(); throw e; }
+};
+const msg = (t, ok = true) => { $('msg').className = `msg ${ok ? 'ok' : 'err'}`; $('msg').textContent = t; };
+
+async function refresh() {
+  const d = await call('/api/staff/dashboard', {});
+  $('day').textContent = d.today;
+  const online = d.stations.filter((s) => s.status === 'online').length;
+  $('tiles').innerHTML = [
+    ['Adventurers today', d.activeToday],
+    ['New today', d.newToday],
+    ['Returning today', d.activeToday ? `${Math.round((100 * d.returningToday) / d.activeToday)}%` : '—'],
+    ['Quests completed today', d.questsCompleted],
+    ['Guardians named today', d.finales],
+    ['Stations online', `${online} / ${d.stations.length}`],
+    ['All-time adventurers', d.totalPlayers],
+  ].map(([k, v]) => `<div class="tile"><b>${v}</b><span>${k}</span></div>`).join('');
+
+  const hrs = Array.from({ length: 14 }, (_, i) => i + 9); // 9am–10pm
+  const max = Math.max(1, ...hrs.map((h) => d.hours[h] || 0));
+  $('hours').innerHTML = hrs.map((h) => `<div style="height:${(100 * (d.hours[h] || 0)) / max}%" title="${d.hours[h] || 0} taps"><span>${h > 12 ? h - 12 : h}${h >= 12 ? 'p' : 'a'}</span></div>`).join('');
+
+  $('quests').innerHTML = '<tr><th>Quest</th><th>Started</th><th>Done</th><th style="width:30%"></th></tr>' + d.questCounts.map((q) =>
+    `<tr><td>${esc(q.title)}</td><td>${q.started}</td><td>${q.completed}</td>
+     <td><div class="bar"><i style="width:${q.started ? (100 * q.completed) / q.started : 0}%"></i></div></td></tr>`).join('');
+
+  const byRealm = {};
+  for (const s of d.stations) (byRealm[s.realm] ||= []).push(s);
+  $('stations').innerHTML = Object.entries(byRealm).map(([realm, list]) => `<div>
+    <div class="realm-h">${esc(realm)}</div>
+    ${list.map((s) => `<div class="st"><i class="dot ${s.status}"></i><a href="station.html?id=${s.id}" target="_blank">${esc(s.name)}</a><span class="k">${s.kind}</span></div>`).join('')}
+  </div>`).join('');
+}
+
+async function search() {
+  const list = await call('/api/staff/search', { q: $('q').value });
+  $('players').innerHTML = '<tr><th>Adventurer</th><th>XP</th><th>Compass</th><th>Staff actions</th></tr>' + list.map((p) => `
+    <tr><td><a href="player.html?code=${p.code}" target="_blank">${esc(p.name)}</a><br><small class="muted">${esc(p.code)} · ${esc(p.rank)} · ${p.visits} visit(s)${p.birthday ? ' · 🎂' : ''}</small></td>
+    <td>${p.xp}</td><td>${p.pieces.filter((x) => x.held).length}/7</td>
+    <td class="actions" data-code="${p.code}">
+      <input type="number" value="50" aria-label="XP amount"><button data-act="bonus">Give XP</button>
+      <button class="ghost" data-act="birthday">${p.birthday ? 'Birthday ✓' : 'Birthday today'}</button>
+    </td></tr>`).join('');
+}
+
+$('players').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const cell = b.closest('[data-code]');
+  const code = cell.dataset.code;
+  try {
+    if (b.dataset.act === 'bonus') {
+      const p = await call('/api/staff/bonus', { code, amount: cell.querySelector('input').value, reason: 'staff bonus' });
+      msg(`${p.name} now has ${p.xp} XP.`);
+    } else {
+      const p = await call('/api/staff/birthday', { code, on: !b.textContent.includes('✓') });
+      msg(p.birthday ? `Happy birthday, ${p.name}! Donobaris will mention it.` : 'Birthday cleared.');
+    }
+    search();
+  } catch (err) { msg(err.message, false); }
+};
+$('search').onclick = () => search().catch((e) => msg(e.message, false));
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('search').click(); });
+
+let pending;
+listen(() => {
+  $('live').textContent = '● live';
+  clearTimeout(pending);
+  pending = setTimeout(() => refresh().catch(() => {}), 800);
+});
+refresh().then(search).catch((e) => msg(e.message, false));
+setInterval(() => refresh().catch(() => {}), 15000);
+</script>
+</body>
+</html>

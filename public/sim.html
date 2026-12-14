@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wand Simulator</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .realm { margin-top: 18px; }
+  .stations { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .st { text-align: left; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); padding: 10px; font-weight: 400; }
+  .st.screen { border-color: var(--gold); }
+  .st big { font-size: 1.5rem; display: block; }
+  .st small { color: var(--muted); display: block; }
+  .say { background: var(--panel-2); padding: 14px; border-radius: 10px; min-height: 80px; }
+  .say b { color: var(--gold); font-family: Cinzel, serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪄 Wand Simulator</h1>
+  <p class="muted">Play the whole adventure without hardware. Gold-bordered buttons are <b>character screens</b>; the rest are <b>small glowing objects</b> (an LED and a speaker in real life). Open screens in other tabs to watch them react.</p>
+  <div class="card">
+    <div class="row">
+      <div style="flex:1;min-width:180px"><label>Item ID (the chip in the wand)</label><input id="tag" value="WAND-001"></div>
+      <div style="flex:1;min-width:180px"><label>Adventurer name</label><input id="name" value="Lochlan"></div>
+      <div style="flex:1;min-width:180px"><label>Item</label><select id="art"></select></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="make">Register (staff PIN 1234)</button>
+      <label class="row" style="margin:0;color:var(--ink)"><input type="checkbox" id="beats" style="width:auto"> Pretend every device is online</label>
+    </div>
+    <h3 style="margin-top:18px">What the station says</h3>
+    <div class="say" id="say">Register an adventurer, then start at Donobaris's Study.</div>
+  </div>
+  <div id="realms"></div>
+</div>
+<script type="module">
+import { api, esc } from './common.js';
+const $ = (id) => document.getElementById(id);
+const { world, stations: S } = await api('/api/content');
+$('art').innerHTML = Object.entries(world.artifacts).map(([id, a]) => `<option value="${id}">${esc(a.name)}</option>`).join('');
+
+$('realms').innerHTML = Object.entries(S.realms).map(([rid, r]) => `
+  <div class="realm"><h2>${r.numeral ? r.numeral + ' · ' : ''}${esc(r.name)}</h2><div class="stations">
+  ${S.stations.filter((s) => s.realm === rid).map((s) => `
+    <button class="st ${s.kind === 'object' ? '' : 'screen'}" data-id="${s.id}">
+      <big>${s.emoji}</big>${esc(s.name)}
+      <small>${s.kind} · <a href="station.html?id=${s.id}" target="_blank">open ↗</a></small>
+    </button>`).join('')}
+  </div></div>`).join('');
+
+$('realms').onclick = async (e) => {
+  if (e.target.closest('a')) return;
+  const b = e.target.closest('.st'); if (!b) return;
+  try {
+    const ev = await api('/api/tap', { tagId: $('tag').value, stationId: b.dataset.id });
+    if (ev.kind === 'debounce') return;
+    $('say').innerHTML = `<b>${esc(ev.speaker)}</b> <span class="pill">${esc(ev.kind)}</span> <span class="pill">light: ${esc(ev.effect)}</span>
+      ${ev.xp ? `<span class="pill">+${ev.xp} XP</span>` : ''}${ev.piece ? ` <span class="pill">${ev.piece.icon} ${esc(ev.piece.name)}</span>` : ''}
+      <p>${esc(ev.dialog)}</p>${ev.extra ? `<p><b>${esc(ev.extra)}</b></p>` : ''}
+      ${ev.progress ? `<p class="muted">Progress ${ev.progress.found}/${ev.progress.total}</p>` : ''}
+      ${ev.objective ? `<p class="muted">Objective: ${esc(ev.objective)}</p>` : ''}
+      ${ev.player ? `<p class="muted">${esc(ev.player.name)} · ${esc(ev.player.rank)} · ${ev.player.xp} XP · Compass ${ev.player.pieces}/7</p>` : ''}`;
+  } catch (err) { $('say').textContent = err.message; }
+};
+$('make').onclick = async () => {
+  try {
+    const p = await api('/api/staff/register', { tagId: $('tag').value, name: $('name').value, artifact: $('art').value }, '1234');
+    $('say').innerHTML = `<b>${esc(p.name)}</b> is registered (code ${esc(p.code)}). Now tap Donobaris's Study.`;
+  } catch (err) { $('say').textContent = err.message; }
+};
+let timer;
+$('beats').onchange = () => {
+  clearInterval(timer);
+  const all = () => S.stations.forEach((s) => api('/api/heartbeat', { stationId: s.id }).catch(() => {}));
+  if ($('beats').checked) { all(); timer = setInterval(all, 30000); }
+};
+</script>
+</body>
+</html>

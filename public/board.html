@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall of Guardians</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Lobby / tavern TV */
+  body { background: radial-gradient(ellipse at top, #2a2014, var(--bg) 70%); font-size: 1.25rem; cursor: none; }
+  h1 { text-align: center; font-size: 2.6rem; margin: 10px 0 0; }
+  .sub { text-align: center; color: var(--muted); margin: 4px 0 20px; }
+  .cols { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .feed div { padding: 8px 0; border-bottom: 1px solid var(--line); animation: in .6s; }
+  @keyframes in { from { opacity: 0; transform: translateX(-20px); } }
+  td:first-child { color: var(--gold); width: 2em; }
+  .guardians { font-family: Cinzel, serif; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:1400px">
+  <h1>Hall of Guardians</h1>
+  <p class="sub">Wonderwyld · The Chronicles of Donobaris</p>
+  <div class="cols">
+    <div class="card"><h2>Legends of Wonderwyld</h2><table id="all"></table></div>
+    <div class="card">
+      <h2>Named Guardians of Evermore today</h2>
+      <p class="guardians" id="guardians"></p>
+      <h3 style="margin-top:18px">Happening now in the kingdom</h3>
+      <div class="feed" id="feed"></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import { api, listen, esc } from './common.js';
+const $ = (id) => document.getElementById(id);
+
+async function refresh() {
+  const lb = await api('/api/leaderboard');
+  $('all').innerHTML = lb.allTime.length
+    ? lb.allTime.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}<br><small class="muted">${esc(p.rank)} · 🧭 ${p.pieces}/7</small></td><td>${p.xp} XP</td></tr>`).join('')
+    : '<tr><td></td><td class="muted">The first legend is yet to be written...</td></tr>';
+  $('guardians').textContent = lb.guardiansToday.length ? lb.guardiansToday.join(' · ') : 'Who will be first?';
+}
+
+const say = {
+  'quest-complete': (e) => `${e.player.name} completed "${e.quest}"${e.piece ? ` and recovered ${e.piece.name} ${e.piece.icon}` : ''}`,
+  finale: (e) => `🧭 ${e.player.name} restored the Compass of Evermore and was named a Guardian!`,
+  'player-joined': (e) => `🧙‍♂️ A new adventurer arrives: ${e.name}`,
+  feast: (e) => `🍺 ${e.name} feasted at The Wandering Wizard`,
+};
+let pending;
+listen((e) => {
+  const line = say[e.kind]?.(e) || (e.rankUp ? `⭐ ${e.player.name} is now a ${e.rankUp}!` : null);
+  if (line) {
+    const div = document.createElement('div');
+    div.textContent = line;
+    $('feed').prepend(div);
+    while ($('feed').children.length > 8) $('feed').lastChild.remove();
+  }
+  clearTimeout(pending);
+  pending = setTimeout(refresh, 600);
+});
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>

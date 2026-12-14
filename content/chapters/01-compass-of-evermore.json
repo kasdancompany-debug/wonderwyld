@@ -1,0 +1,187 @@
+{
+  "id": "01-compass-of-evermore",
+  "number": "I",
+  "title": "The Compass of Evermore",
+  "finalePiecesRequired": 6,
+
+  "pieces": {
+    "needle": { "name": "The Compass Needle", "icon": "🪡" },
+    "golden-ring": { "name": "The Golden Ring", "icon": "💍" },
+    "ember-gear": { "name": "The Ember Gear", "icon": "⚙️" },
+    "silver-dial": { "name": "The Silver Dial", "icon": "🌗" },
+    "celestial-lens": { "name": "The Celestial Lens", "icon": "🔭" },
+    "bronze-case": { "name": "The Bronze Case", "icon": "🛡️" },
+    "everstone": { "name": "The Everstone", "icon": "💎" }
+  },
+
+  "guide": {
+    "intro": "Oh! Good heavens. Visitors! Forgive me, I wasn't expecting anyone for another hundred years or so. My name is Donobaris. Wizard, wanderer, occasional dragon wrangler. This is the Compass of Evermore... or what's left of it. Last night someone stole its heart, and now the magic of our world is coming undone. I need adventurers. Brave ones. Clever ones. Ones who aren't afraid to get a little lost. Take your wand, {name}. Your first journey takes you into Elderwood Forest. Find Old Rootbeard, and tell him Donobaris sent you. Oh, and whatever you do, never trust a goblin who offers you a sandwich.",
+    "mirrorFirst": "The glass ripples, and an old wizard peers out. Ah, {name}! Don't be alarmed, I'm not stuck in here. I just use mirrors to keep an eye on things. It's quicker than walking.",
+    "seek": "Your next journey, {name}: find {giver} in {realm}.",
+    "return": "Splendid, {name}! You've found everything {giver} asked for. Hurry back and tell them!",
+    "ready": "Six pieces, {name}! SIX! Bring them to my Tower, to the Compass of Evermore. I'll put the kettle on.",
+    "epilogue": "{name}, Guardian of Evermore! The Compass keeps pointing beyond the Northern Sea. I've packed a satchel. Have you? Our next adventure is coming soon.",
+    "progress": "You carry {pieces} of the seven pieces.",
+    "birthday": "And what's this? My Compass tells me it's {name}'s BIRTHDAY! Happy birthday, young adventurer!",
+    "welcomeBack": "{name}! You came back! The kingdom hasn't been the same without you.",
+    "hints": [
+      "I once got lost for forty years looking for my spectacles. They were on my head.",
+      "Remember, the creatures of Wonderwyld remember everyone who's kind to them.",
+      "Have you tried the donuts at The Wandering Wizard? Purely for research. I'm writing a book."
+    ]
+  },
+
+  "quests": [
+    {
+      "id": "missing-mushrooms",
+      "title": "The Missing Mushrooms",
+      "giver": "rootbeard",
+      "objective": { "type": "collect", "objects": ["mooncap", "embercap", "starlight"] },
+      "reward": { "piece": "needle" },
+      "hint": "Old Rootbeard has lost three enchanted mushrooms: the Mooncap, the Embercap and the Starlight. Touch each one with your wand.",
+      "lines": {
+        "offer": "Hrrrmmm... Ah! Another young adventurer! Donobaris sent you? Good. I am Rootbeard, keeper of the Elderwood. When the Compass shattered, I lost three enchanted mushrooms. The Mooncap, the Embercap and the Starlight. Find them, {name}, and I shall give you what I have been guarding.",
+        "incomplete": "You have found {found} of my {total} mushrooms. Keep searching, little one. Look high and low... especially low. Mushrooms are shy.",
+        "complete": "My mushrooms! All three! You have the eyes of an owl and the heart of an oak, {name}. Take this: the Compass Needle. It fell into my roots the night the Compass broke.",
+        "done": [
+          "Hrrrmmm. I remember the day Donobaris planted his first acorn. He planted it upside down.",
+          "The forest is talking about you, {name}. Mostly good things. The squirrels have opinions.",
+          "Have you heard the stones singing in the Caverns of Echo? They haven't sung like that in a thousand years."
+        ],
+        "found": "You found the {object}! It glows happily.",
+        "again": "You've already found the {object}. Find the others!"
+      }
+    },
+    {
+      "id": "gribbles-challenge",
+      "title": "Gribble's Ridiculous Challenge",
+      "giver": "gribble",
+      "objective": { "type": "collect", "objects": ["coin-tower", "coin-moonbounce", "coin-tavern"] },
+      "reward": { "piece": "golden-ring" },
+      "hint": "Gribble has hidden three goblin coins: one at the TOP of the Dragon's Roost tower, one high up in Moonbounce Hollow, and one somewhere in the Tavern.",
+      "lines": {
+        "offer": "Psst! Customer! Gribble's got a deal for you. A shiny golden ring, very rare, fell from the sky, totally not part of any magical compass. It's yours... IF you find my three lucky coins. One at the very top of the dragon tower. One way up high where the moonbounce goes BOING. And one in the tavern, under something. Go on, then! Sandwich for the road? No? Suit yourself.",
+        "incomplete": "{found} coins out of {total}? Gribble does not accept partial payment. Climb! Bounce! Look under benches!",
+        "complete": "All THREE coins?! Nobody ever finds all three! Fine, FINE. A deal is a deal. One Golden Ring... which Gribble did NOT steal, he FOUND it. Tell Donobaris that. Specifically that.",
+        "done": [
+          "Gribble's new deal: one slightly used sock. Very magical. Probably.",
+          "You again! Gribble likes you, {name}. Don't tell anyone. Bad for business.",
+          "Donobaris says never trust a goblin with a sandwich. Rude! The sandwich was only a LITTLE cursed."
+        ],
+        "found": "A goblin coin! It's sticky. Gribble will want this back.",
+        "again": "You already found this coin. Gribble hid two more!"
+      }
+    },
+    {
+      "id": "embers-eggs",
+      "title": "Ember's Lost Eggs",
+      "giver": "ember",
+      "objective": { "type": "collect", "objects": ["egg-1", "egg-2", "egg-3"] },
+      "reward": { "piece": "ember-gear" },
+      "hint": "Ember's three real eggs (speckled, striped and golden) are hidden in the Dragon's Roost. Climb up and find them!",
+      "lines": {
+        "offer": "*hic* Oh! Hello! *hic* Sorry, I'm still learning to breathe fire, I get hiccups. When the Compass broke, a shiny round thing landed in my nest, and I thought it was one of my eggs! But now my REAL eggs are scattered all over the Roost. Can you find all three, {name}? I'm a bit scared of heights. Which is awkward. For a dragon.",
+        "incomplete": "You found {found} of my {total} eggs! The others must be higher up. Be brave, {name}. Braver than me, anyway.",
+        "complete": "My eggs! All safe! You're the bravest adventurer in the whole kingdom! Here, this shiny not-an-egg is yours. Donobaris calls it the Ember Gear. And look... *fwoooosh* I DID IT! My first flame! You helped me find my courage, {name}!",
+        "done": [
+          "*fwoosh* Look, {name}! I can make smoke rings now! ...That one was a square.",
+          "My eggs are going to hatch one day. I'm going to name one after you.",
+          "I climbed one whole step today. Tomorrow, two steps!"
+        ],
+        "found": "You found one of Ember's eggs! It wiggles gratefully.",
+        "again": "This egg is already safe. Ember has two more!"
+      }
+    },
+    {
+      "id": "singing-stones",
+      "title": "The Singing Stones",
+      "giver": "merlins-echo",
+      "objective": { "type": "sequence", "objects": ["stone-amethyst", "stone-sapphire", "stone-emerald", "stone-ruby"] },
+      "reward": { "piece": "silver-dial" },
+      "hint": "Touch the Singing Stones in Merlin's order: Amethyst, Sapphire, Emerald, Ruby. Purple, blue, green, red!",
+      "lines": {
+        "offer": "The pool shimmers, and an old voice echoes from very far away... I am Merlin, or rather, the echo of him. Long ago I taught a clumsy young apprentice named Donobaris in these very caves. The Silver Dial is sealed inside the Singing Stones. Wake them in the right order, {name}: Amethyst... Sapphire... Emerald... Ruby. Purple, blue, green, then red.",
+        "incomplete": "The stones remember {found} of the {total} notes. Remember: Amethyst, Sapphire, Emerald, Ruby. Purple, blue, green, red.",
+        "complete": "Listen... the stones are singing together for the first time in a thousand years. Beautiful. The Silver Dial is yours, {name}. Tell Donobaris his old teacher says hello, and that he still owes me a book.",
+        "done": [
+          "Every word ever spoken in these caves still echoes somewhere. Even Donobaris's terrible jokes.",
+          "Donobaris once tried to sing to these stones. They hid for a week.",
+          "Magic is a lot like music, {name}. It's best when everyone plays together."
+        ],
+        "found": "The {object} sings its note! That's {found} of {total}.",
+        "wrong": "Oops! That note was out of order, and the stones fall silent. Start again with the Amethyst: purple, blue, green, red.",
+        "again": "The stones have already sung for you, {name}!"
+      }
+    },
+    {
+      "id": "revealing-potion",
+      "title": "The Revealing Potion",
+      "giver": "whistlebottle",
+      "objective": { "type": "sequence", "objects": ["moonwater", "pixie-dust", "dragon-pepper"] },
+      "reward": { "piece": "celestial-lens" },
+      "hint": "Professor Whistlebottle's recipe: first Moonwater, then Pixie Dust, then Dragon Pepper. Never the pepper first!",
+      "lines": {
+        "offer": "AH-HA! An assistant! Excellent! Put on these goggles. Not those, those are for soup. The Celestial Lens is invisible, {name}, and only a Revealing Potion can make it appear! The recipe: FIRST the Moonwater, THEN the Pixie Dust, and LAST the Dragon Pepper. Never the pepper first. We don't talk about what happens if the pepper goes first.",
+        "incomplete": "We have {found} of {total} ingredients in the cauldron! Next one, quickly! Moonwater, Pixie Dust, then Dragon Pepper!",
+        "complete": "*BLOOP* *FIZZ* *POP* IT WORKED! Look, there in the steam: the Celestial Lens! Take it, take it! Oh, this is the best day of my career. Apart from the day I invented self-buttering toast.",
+        "done": [
+          "I'm working on a potion that makes broccoli taste like donuts. Results so far: donuts that taste like broccoli.",
+          "Don't touch the green bottle, {name}. Or the purple one. Or, really, any of them.",
+          "Donobaris borrowed my best cauldron in 1612. I'm still waiting."
+        ],
+        "found": "Into the cauldron goes the {object}! *bloop*",
+        "wrong": "*PFFFT* Wrong order! The cauldron burps purple smoke. Start again with the Moonwater!",
+        "again": "The potion's already brewed, {name}!"
+      }
+    },
+    {
+      "id": "lost-king",
+      "title": "The Lost King",
+      "giver": "hollow-portrait",
+      "requiresPieces": 3,
+      "objective": { "type": "collect", "objects": ["letter-desk", "music-box", "small-crown"] },
+      "reward": { "piece": "bronze-case" },
+      "hint": "Inside the Hollow Keep, find the Forgotten Letter, the Little Music Box and the Child's Crown. They tell the Hollow King's story.",
+      "lines": {
+        "locked": "The portrait's eyes open. A deep, tired voice: 'Leave this place, little one. Only those who carry three pieces of the Compass may hear my story.' You have {pieces}.",
+        "offer": "The portrait's eyes open slowly. 'You carry pieces of the Compass... Yes. I took its heart. I am the one they call the Hollow King. But I am not your enemy, {name}. Once, I had a kingdom, and a daughter, and then one night they simply... vanished. Find the things I left behind in this Keep: my letter, the music box, the little crown. Then you will understand.'",
+        "incomplete": "You have found {found} of my {total} memories. Please... keep looking.",
+        "complete": "'Rosalind's crown. Her music box. My letter, telling her I would always find her.' The King's eyes shine. 'Now you know why I took the Everstone. Not to break your world. Only to find my way home. Take the Bronze Case, {name}. Bring the Compass back together, and I will meet you in Donobaris's Tower.'",
+        "done": [
+          "'Rosalind loved stories about brave children. She would have loved you, {name}.'",
+          "'Donobaris and I were friends once. Before. I hope we will be again.'",
+          "'The Compass points to things that are lost. I have been lost a very long time.'"
+        ],
+        "found": "You found the {object}. A memory flickers in the air, then fades.",
+        "again": "You've already found this memory."
+      }
+    },
+    {
+      "id": "secret-recipe",
+      "title": "The Secret Recipe",
+      "optional": true,
+      "giver": "tavern-portrait",
+      "objective": { "type": "collect", "objects": ["honey-jar", "cinnamon-barrel", "star-sugar"] },
+      "reward": { "perk": "free-donut", "badge": "secret-recipe" },
+      "hint": "In The Wandering Wizard, find the honey, the cinnamon and the star-sugar for Donobaris's favorite donut.",
+      "lines": {
+        "offer": "The portrait winks. 'Psst, {name}! It's me, Donobaris, well, my portrait. The innkeeper has been waiting six hundred years for me to pay my bill. If you can find the three secret ingredients of my favorite donut hidden in this tavern (the honey, the cinnamon and the star-sugar), I'll finally be able to pay her in recipes!'",
+        "incomplete": "{found} of {total} secret ingredients! Keep sniffing around, {name}. Follow your nose.",
+        "complete": "'You found them all! The secret recipe is complete!' The portrait beams. 'Show your wand at the counter, {name}. There's a Dragon's Gold Donut waiting for you. My treat. Well... the innkeeper's treat. Put it on my tab.'",
+        "done": [
+          "'I've been hanging here so long, I've forgotten what my legs look like.'",
+          "'The innkeeper says I now owe her six hundred years AND one donut. Fair.'",
+          "'If you see a goblin offering sandwiches in here, {name}, run.'"
+        ],
+        "found": "You found a secret ingredient: the {object}! It smells delicious.",
+        "again": "You've already found this ingredient!"
+      }
+    }
+  ],
+
+  "finale": {
+    "locked": "The great Compass is dark. Its empty rings wait for their pieces. You carry {pieces} of the 6 needed. Donobaris whispers: 'Not yet, {name}. But soon.'",
+    "complete": "The Compass comes alive! Its rings spin and blaze with light, and the Hollow King steps out of the shadows. 'I believe this belongs to you,' he says, and places the Everstone in the Compass's heart. Donobaris raises his staff: '{name}, by the light of the Compass of Evermore, I name you a Guardian of Evermore!' And then... the needle swings around, pointing somewhere strange. 'That's peculiar. There aren't supposed to be any kingdoms beyond the Northern Sea.' He looks at you. 'I suppose we'll have to find out, won't we?' THE ADVENTURE WILL CONTINUE.",
+    "repeat": "The Compass of Evermore glows, whole again. Its needle still points beyond the Northern Sea. Welcome back, Guardian {name}. Chapter II is coming."
+  }
+}

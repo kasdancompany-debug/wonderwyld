@@ -1,0 +1,12 @@
+{
+  "name": "wonderwyld",
+  "version": "0.1.0",
+  "description": "WonderEngine: the interactive game system for Wonderwyld, a Kasdan Co. adventure.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

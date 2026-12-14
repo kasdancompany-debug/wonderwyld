@@ -1,0 +1,93 @@
+{
+  "brand": "Wonderwyld",
+  "tagline": "A little magic. A grand adventure.",
+  "game": "The Chronicles of Donobaris",
+  "engine": "WonderEngine",
+  "activeChapter": "01-compass-of-evermore",
+
+  "venues": {
+    "tavern": "The Wandering Wizard",
+    "tavernSub": "A Kasdan Co. Tavern",
+    "shop": "The Wandmaker's Workshop",
+    "climbing": "Dragon's Roost",
+    "trampolines": "Moonbounce Hollow",
+    "parties": "The Royal Chambers"
+  },
+
+  "xp": {
+    "objectFound": 25,
+    "questComplete": 100,
+    "ambient": 5,
+    "finale": 500,
+    "feast": 50,
+    "goldPerXp": 5
+  },
+
+  "cooldowns": {
+    "ambientSeconds": 90,
+    "repeatTapSeconds": 3
+  },
+
+  "ranks": [
+    { "name": "Apprentice", "min": 0 },
+    { "name": "Spell Seeker", "min": 250 },
+    { "name": "Rune Keeper", "min": 750 },
+    { "name": "Guardian", "min": 1500 },
+    { "name": "Master of the Wyld", "min": 3000 },
+    { "name": "Legend of Wonderwyld", "min": 5000 }
+  ],
+
+  "artifacts": {
+    "wristband": {
+      "name": "Adventurer's Band",
+      "price": 0,
+      "title": null,
+      "note": "Included with every admission. Plays the whole adventure."
+    },
+    "wanderers-wand": {
+      "name": "The Wanderer's Wand",
+      "price": 9.99,
+      "title": "Wand-Bearer",
+      "note": "Entry-level wand issued to new apprentices.",
+      "greeting": "Ah, a Wanderer's Wand! I carved my very first one from a branch that fell on my head. A sign, I thought. Mostly it was a headache."
+    },
+    "medallion": {
+      "name": "The Wanderer's Medallion",
+      "price": 14.99,
+      "title": "Medallion Wanderer",
+      "note": "A wearable alternative to the wand.",
+      "greeting": "The Wanderer's Medallion! Only travellers who mean to go very far wear one of those. Keep it close to your heart, it hums when adventure is near."
+    },
+    "book-of-evermore": {
+      "name": "The Book of Evermore",
+      "price": 24.99,
+      "title": "Keeper of the Book",
+      "note": "Quest journal with maps, riddles, lore and collectible stamps. NFC chip inside the cover.",
+      "greeting": "The Book of Evermore! Write everything down, young scholar. Every clue, every creature. I wrote mine in invisible ink once. Still can't find it."
+    },
+    "donobaris-wand": {
+      "name": "The Wand of Donobaris",
+      "price": 34.99,
+      "title": "Bearer of the Grey Wand",
+      "note": "Collectible replica of the wizard's own wand. Unlocks his special greetings.",
+      "greeting": "Wait... is that MY wand? No... no, mine is right here. But it's a remarkably good likeness. Treat it well, and it may surprise you one day."
+    }
+  },
+
+  "rewards": [
+    { "id": "gold-donut", "name": "Dragon's Gold Donut", "cost": 30 },
+    { "id": "wizard-wand-pretzel", "name": "Wizard's Wand (chocolate pretzel)", "cost": 40 },
+    { "id": "butterbrew", "name": "Donobaris's Butterbrew", "cost": 50 }
+  ],
+
+  "perks": {
+    "free-donut": "One free Dragon's Gold Donut (found the Secret Recipe)"
+  },
+
+  "badges": {
+    "guardian-of-evermore": { "name": "Guardian of Evermore", "icon": "🧭" },
+    "secret-recipe": { "name": "Keeper of the Secret Recipe", "icon": "🍩" },
+    "tavern-regular": { "name": "Tavern Regular", "icon": "🍺" },
+    "returning": { "name": "Returning Adventurer", "icon": "🌙" }
+  }
+}
