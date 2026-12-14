@@ -36,7 +36,7 @@
   <div id="realms"></div>
 </div>
 <script type="module">
-import { api, esc } from './common.js';
+import { api, esc, rememberDemoTag } from './common.js';
 const $ = (id) => document.getElementById(id);
 const { world, stations: S } = await api('/api/content');
 $('art').innerHTML = Object.entries(world.artifacts).map(([id, a]) => `<option value="${id}">${esc(a.name)}</option>`).join('');
@@ -54,6 +54,7 @@ $('realms').onclick = async (e) => {
   if (e.target.closest('a')) return;
   const b = e.target.closest('.st'); if (!b) return;
   try {
+    rememberDemoTag($('tag').value);
     const ev = await api('/api/tap', { tagId: $('tag').value, stationId: b.dataset.id });
     if (ev.kind === 'debounce') return;
     $('say').innerHTML = `<b>${esc(ev.speaker)}</b> <span class="pill">${esc(ev.kind)}</span> <span class="pill">light: ${esc(ev.effect)}</span>
@@ -67,6 +68,7 @@ $('realms').onclick = async (e) => {
 $('make').onclick = async () => {
   try {
     const p = await api('/api/staff/register', { tagId: $('tag').value, name: $('name').value, artifact: $('art').value }, '1234');
+    rememberDemoTag($('tag').value);
     $('say').innerHTML = `<b>${esc(p.name)}</b> is registered (code ${esc(p.code)}). Now tap Donobaris's Study.`;
   } catch (err) { $('say').textContent = err.message; }
 };

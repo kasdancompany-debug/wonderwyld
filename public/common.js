@@ -1,6 +1,14 @@
 // Shared helpers for every WonderEngine screen.
 
+// The online demo build (scripts/build-demo.mjs) flips this to true, which runs
+// the engine in the browser instead of talking to the building's server.
+const DEMO = false;
+export const isDemo = DEMO;
+let backend;
+const demo = () => (backend ||= import('./demo-backend.js'));
+
 export async function api(path, body, pin) {
+  if (DEMO) return (await demo()).request(body === undefined ? 'GET' : 'POST', path, body, pin);
   const opts = body === undefined ? {} : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(pin ? { 'x-staff-pin': pin } : {}) },
@@ -14,6 +22,7 @@ export async function api(path, body, pin) {
 
 // Live events from the server. EventSource reconnects automatically.
 export function listen(onEvent) {
+  if (DEMO) return demo().then((b) => b.subscribe(onEvent));
   const es = new EventSource('/api/events');
   es.onmessage = (m) => onEvent(JSON.parse(m.data));
   return es;
@@ -24,6 +33,7 @@ export const esc = (s) =>
 
 // Staff PIN is remembered for this browser tab only.
 export function staffPin() {
+  if (DEMO) return '1234';
   let pin = sessionStorage.getItem('pin');
   if (!pin) {
     pin = prompt('Staff PIN') || '';
@@ -79,4 +89,53 @@ export function chime(kind = 'good') {
       o.stop(t + 0.7);
     });
   } catch {}
+}
+
+// ---- online demo extras: a banner on every page, and a tap button on screens ----
+
+const TAG_KEY = 'wonderwyld-demo-tag';
+export function rememberDemoTag(tag) {
+  try { localStorage.setItem(TAG_KEY, tag); } catch {}
+}
+function demoTag() {
+  try { return localStorage.getItem(TAG_KEY); } catch { return null; }
+}
+
+if (DEMO) {
+  const onStation = location.pathname.includes('station');
+  const css = document.createElement('style');
+  css.textContent = `
+    .demo-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; padding: 8px 16px;
+      background: #2a2140; border-bottom: 1px solid var(--line); font-size: .85rem; color: var(--ink); position: relative; z-index: 50; }
+    .demo-bar a, .demo-bar button { color: var(--gold); background: none; border: 0; padding: 0; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .demo-tap { position: fixed; top: 12px; left: 12px; z-index: 60; display: flex; gap: 8px; align-items: center; }
+    .demo-tap button { cursor: pointer; padding: 10px 14px; border-radius: 99px; border: 0; font: inherit; font-weight: 700;
+      background: linear-gradient(#e8c26a, #b8913f); color: #1a1206; box-shadow: 0 4px 16px #0008; }
+    .demo-tap a { color: var(--ink); font-size: .8rem; background: #0009; padding: 6px 10px; border-radius: 99px; text-decoration: none; }`;
+  document.head.append(css);
+
+  if (onStation) {
+    document.body.style.cursor = 'auto';
+    const stationId = new URLSearchParams(location.search).get('id');
+    const box = document.createElement('div');
+    box.className = 'demo-tap';
+    box.innerHTML = `<button type="button">🪄 Tap my wand here</button><a href="sim.html">← Simulator</a>`;
+    box.querySelector('button').onclick = async () => {
+      const tagId = demoTag();
+      if (!tagId) { alert('First register an adventurer in the Wand Simulator.'); location.href = 'sim.html'; return; }
+      try { await api('/api/tap', { tagId, stationId }); } catch (e) { alert(e.message); }
+    };
+    document.body.append(box);
+  } else {
+    const bar = document.createElement('div');
+    bar.className = 'demo-bar';
+    bar.innerHTML = `<span>✨ <b>Wonderwyld online demo.</b> The game runs in your browser and saves only on this device.</span>
+      <a href="index.html">Home</a><a href="sim.html">Play (Wand Simulator)</a><button type="button">Reset demo</button>`;
+    bar.querySelector('button').onclick = async () => {
+      if (!confirm('Erase all demo adventurers on this device?')) return;
+      (await demo()).reset();
+      location.reload();
+    };
+    document.body.prepend(bar);
+  }
 }

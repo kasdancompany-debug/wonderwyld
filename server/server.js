@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Engine } from './engine.js';
+import { createApi } from './api.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8080);
@@ -17,7 +18,7 @@ const DB_FILE = path.join(ROOT, 'data', 'db.json');
 // ---------- persistence (a JSON file, saved atomically) ----------
 
 const store = {
-  data: { heroes: {} },
+  data: {},
   timer: null,
   load() {
     if (fs.existsSync(DB_FILE)) this.data = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -91,52 +92,7 @@ function serveFile(req, res, file) {
   });
 }
 
-const staffOnly = (req) => {
-  if (req.headers['x-staff-pin'] !== STAFF_PIN) throw Object.assign(new Error('Wrong staff PIN.'), { status: 401 });
-};
-const readerOnly = (req) => {
-  if (READER_KEY && req.headers['x-reader-key'] !== READER_KEY) throw Object.assign(new Error('Bad reader key'), { status: 401 });
-};
-const staff = (fn) => async (req) => { staffOnly(req); return fn(await readJson(req)); };
-const pub = (p) => engine.publicPlayer(p);
-
-const routes = {
-  'GET /api/content': () => content,
-  'GET /api/leaderboard': () => engine.leaderboard(),
-
-  // A reader saw a wand/band/book/medallion. Sent by a station screen (USB reader) or an ESP32.
-  'POST /api/tap': async (req) => {
-    readerOnly(req);
-    const { tagId, wandId, stationId } = await readJson(req);
-    return engine.tap(tagId ?? wandId, stationId);
-  },
-  // Every device checks in every ~30s so the dashboard can show what's offline.
-  'POST /api/heartbeat': async (req) => {
-    readerOnly(req);
-    engine.heartbeat((await readJson(req)).stationId);
-    return { ok: true };
-  },
-
-  // Public adventurer card for kids and parents (by short code, never by chip ID).
-  'GET /api/player': (req, url) => pub(engine.findPlayer({ code: url.searchParams.get('code') })),
-
-  // ----- staff: Wandmaker's Workshop -----
-  'POST /api/staff/lookup': staff((b) => ({ ...pub(engine.findPlayer(b)), tags: engine.tagsFor(engine.findPlayer(b)) })),
-  'POST /api/staff/register': staff((b) => pub(engine.register(b))),
-  'POST /api/staff/link': staff((b) => pub(engine.linkArtifact(b))),
-  'POST /api/staff/replace': staff((b) => pub(engine.replaceTag(b))),
-
-  // ----- staff: The Wandering Wizard tavern -----
-  'POST /api/staff/feast': staff((b) => engine.feast(b.tagId)),
-  'POST /api/staff/redeem': staff((b) => engine.redeem(b.tagId, b.rewardId)),
-  'POST /api/staff/perk': staff((b) => engine.claimPerk(b.tagId, b.perk)),
-
-  // ----- staff: WonderEngine admin -----
-  'POST /api/staff/dashboard': staff(() => engine.dashboard()),
-  'POST /api/staff/search': staff((b) => engine.searchPlayers(b.q)),
-  'POST /api/staff/bonus': staff((b) => pub(engine.bonusXp(b))),
-  'POST /api/staff/birthday': staff((b) => pub(engine.setBirthday(b))),
-};
+const api = createApi(engine, content, { staffPin: STAFF_PIN, readerKey: READER_KEY });
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -149,10 +105,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const route = routes[`${req.method} ${url.pathname}`];
-  if (route) {
+  if (url.pathname.startsWith('/api/')) {
     try {
-      send(res, 200, await route(req, url));
+      const body = req.method === 'POST' ? await readJson(req) : {};
+      const run = api(req.method, url.pathname, { body, query: url.searchParams, headers: req.headers });
+      if (!run) return send(res, 404, { error: 'Not found' });
+      send(res, 200, run());
     } catch (e) {
       send(res, e.status || 400, { error: e.message });
     }

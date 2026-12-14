@@ -28,6 +28,25 @@ Open http://localhost:8080 and:
 
 Run the tests with `npm test`.
 
+## Online demo (Vercel)
+
+There are two ways to run WonderEngine:
+
+| | **Building mode** (`npm start`) | **Online demo** (`npm run build`, deployed on Vercel) |
+|---|---|---|
+| Where the game runs | One server in the building | Inside each visitor's browser |
+| Who shares progress | Every screen, reader and counter | Only that visitor's own device |
+| Real wands and readers | Yes | No. A **"Tap my wand here"** button stands in for the wand. |
+| Use it for | The attraction | Showing partners, investors and family on any phone or laptop |
+
+Vercel builds the demo automatically from this repo (`vercel.json` runs `scripts/build-demo.mjs` and publishes `dist/`). Every push to `main` redeploys it. To preview the demo locally:
+
+```bash
+npm run demo
+```
+
+Then open http://localhost:8090.
+
 ## How it works
 
 ```
@@ -80,7 +99,10 @@ content/wonderwyld.json            brand, ranks, XP, artifacts, tavern rewards
 content/stations.json              realms and every physical station
 content/chapters/01-…json          Chapter I: quests, dialogue, pieces, finale
 server/engine.js                   WonderEngine rules (quest engine, players, media, stats)
-server/server.js                   HTTP API, live events, saving
+server/api.js                      API routes (shared by the server and the online demo)
+server/server.js                   HTTP server, live events, saving
+scripts/build-demo.mjs             builds the browser-only online demo into dist/ (Vercel)
+public/demo-backend.js             runs the engine in the browser for the online demo
 public/                            all screens
 hardware/esp32-reader/             firmware for simple stations (NFC + LEDs)
 media/                             character videos go here

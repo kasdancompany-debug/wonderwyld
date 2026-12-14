@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["server/server.js"],
       "port": 8080
+    },
+    {
+      "name": "wonderwyld-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve-dist.mjs"],
+      "port": 8090
     }
   ]
 }
