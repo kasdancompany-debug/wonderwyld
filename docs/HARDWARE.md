@@ -83,7 +83,7 @@ Firmware: [hardware/esp32-reader/esp32-reader.ino](../hardware/esp32-reader/esp3
 
 ## Video production
 
-Plan for about **50–100 short Donobaris clips** plus 6–10 per character: idle loop, offer, incomplete, complete, chatter, and hints. Clip naming is in [media/README.md](../media/README.md). Start with generic clips and add specific ones later.
+The exact list (**96 clips, about 15 minutes of speech** for Chapter I, split into Pilot / Opening / Polish priorities) is in [SHOT-LIST.md](SHOT-LIST.md), generated from the story so it never drifts. The **P1 Pilot** set is just 12 clips (about 2 minutes): Donobaris's opening and Rootbeard's quest.
 
 Dan's filmmaking and animation background is a big advantage here:
 - **Donobaris:** live action on green screen, composited in Unreal Engine or Blender.

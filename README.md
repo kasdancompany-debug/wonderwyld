@@ -10,6 +10,7 @@ A living fantasy world in Sault Ste. Marie that happens to contain an indoor pla
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Character stations vs simple stations, wands, readers, the shopping list and build phases |
 | [docs/BUSINESS.md](docs/BUSINESS.md) | Brand family, artifacts and admission pricing, The Wandering Wizard tavern, parties, revenue model, roadmap, legal checklist |
 | [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) | How to write new quests, stations and chapters without touching code |
+| [docs/SHOT-LIST.md](docs/SHOT-LIST.md) | Every video to film: file name, when it plays, the words to say, priority ([CSV](docs/shot-list.csv) for tracking) |
 
 ## Try it now (no hardware needed)
 
@@ -76,7 +77,7 @@ Then open http://localhost:8090.
 - **The chip only holds an ID.** All progress lives on the server, so a child can come back six months later and pick up where they left off. A lost wand is moved to a new chip in seconds, and every item a child owns (wristband, wand, book, medallion) links to the same adventurer.
 - **Quests are data, not code.** Everything is in [content/](content/): stations, characters, dialogue, quests, rewards. New seasons and chapters are content updates.
 - **Donobaris remembers.** His Study and the enchanted mirrors look at the child's progress and tell them exactly what to do next.
-- **Media engine.** Each tap suggests video clips from most specific to least (e.g. `offer-missing-mushrooms` → `offer`). Drop MP4s into `media/<station-id>/` and they play. Without them, the screens use built-in animation, captions and sound. See [media/README.md](media/README.md).
+- **Media engine.** Each tap lists the video clips for that moment (one per line of dialogue) and the screen plays them back to back from `media/`. Missing clips fall back to built-in animation, captions and sound. **What to film:** [docs/SHOT-LIST.md](docs/SHOT-LIST.md), generated from the story with `npm run shots`.
 - **Local-first.** Everything runs on the building's own network. If the internet goes down, kids keep playing.
 - **Two station types.** About 10 character screens plus about 20–30 cheap glowing objects make the kingdom feel big without 40 TVs.
 
@@ -101,6 +102,7 @@ content/chapters/01-…json          Chapter I: quests, dialogue, pieces, finale
 server/engine.js                   WonderEngine rules (quest engine, players, media, stats)
 server/api.js                      API routes (shared by the server and the online demo)
 server/server.js                   HTTP server, live events, saving
+scripts/shot-list.mjs             generates docs/SHOT-LIST.md from the story (npm run shots)
 scripts/build-demo.mjs             builds the browser-only online demo into dist/ (Vercel)
 public/demo-backend.js             runs the engine in the browser for the online demo
 public/                            all screens

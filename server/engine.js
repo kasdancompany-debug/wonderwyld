@@ -3,7 +3,8 @@
 // so new chapters and seasons are content changes, not code changes.
 //
 // Every tap returns an "event" that is broadcast to the screens. It says who
-// speaks, what they say, which video clips to try, and which light effect to run.
+// speaks, what they say, which video clips to play (in order, one clip per line
+// of dialogue; see docs/SHOT-LIST.md), and which light effect to run.
 
 const today = () => new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
 const fill = (text, vars) => (text || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
@@ -259,11 +260,12 @@ export class Engine {
 
     if (!q) {
       // All their quests are done: friendly chatter, a little XP now and then.
-      const lines = own.flatMap((q) => q.lines.done || []);
+      const lines = own.flatMap((q) => (q.lines.done || []).map((text, i) => ({ text, clip: `done-${q.id}-${i + 1}` })));
+      const line = lines.length ? pick(lines) : { text: '...', clip: null };
       const last = player.lastTap[station.id] || 0;
       const rested = Date.now() - last > this.world.cooldowns.ambientSeconds * 1000;
       const { xp, rankUp } = rested ? this.award(player, this.world.xp.ambient) : { xp: 0 };
-      return { kind: 'ambient', clips: ['done'], effect: 'glow', dialog: fill(pick(lines.length ? lines : ['...']), this.vars(player)), xp, rankUp };
+      return { kind: 'ambient', clips: [line.clip].filter(Boolean), effect: 'glow', dialog: fill(line.text, this.vars(player)), xp, rankUp };
     }
 
     const st = player.quests[q.id];
@@ -271,15 +273,15 @@ export class Engine {
 
     if (!st) {
       if (q.requiresPieces && this.piecesHeld(player) < q.requiresPieces) {
-        return { kind: 'quest-locked', clips: [`locked-${q.id}`, 'locked'], effect: 'locked', dialog: fill(q.lines.locked, vars), quest: q.title };
+        return { kind: 'quest-locked', clips: [`locked-${q.id}`], effect: 'locked', dialog: fill(q.lines.locked, vars), quest: q.title };
       }
       player.quests[q.id] = { state: 'active', found: [], earned: [], startedAt: Date.now() };
       this.addLog(player, `Began quest: ${q.title}`);
-      return { kind: 'quest-offer', clips: [`offer-${q.id}`, 'offer'], effect: 'glow', dialog: fill(q.lines.offer, vars), quest: q.title, progress: this.progress(q, player.quests[q.id]) };
+      return { kind: 'quest-offer', clips: [`offer-${q.id}`], effect: 'glow', dialog: fill(q.lines.offer, vars), quest: q.title, progress: this.progress(q, player.quests[q.id]) };
     }
 
     if (st.found.length < q.objective.objects.length) {
-      return { kind: 'quest-incomplete', clips: [`incomplete-${q.id}`, 'incomplete'], effect: 'glow', dialog: fill(q.lines.incomplete, vars), quest: q.title, progress: this.progress(q, st) };
+      return { kind: 'quest-incomplete', clips: [`incomplete-${q.id}`], effect: 'glow', dialog: fill(q.lines.incomplete, vars), quest: q.title, progress: this.progress(q, st) };
     }
 
     return this.completeQuest(player, q, vars);
@@ -290,7 +292,7 @@ export class Engine {
     st.state = 'complete';
     st.completedAt = Date.now();
     const { xp, rankUp } = this.award(player, this.world.xp.questComplete);
-    const ev = { kind: 'quest-complete', clips: [`complete-${q.id}`, 'complete'], effect: 'celebrate', dialog: fill(q.lines.complete, vars), quest: q.title, xp, rankUp };
+    const ev = { kind: 'quest-complete', clips: [`complete-${q.id}`], effect: 'celebrate', dialog: fill(q.lines.complete, vars), quest: q.title, xp, rankUp };
     if (q.reward.piece && !player.pieces.includes(q.reward.piece)) {
       player.pieces.push(q.reward.piece);
       ev.piece = this.chapter.pieces[q.reward.piece];
@@ -309,17 +311,17 @@ export class Engine {
   tapObject(player, station) {
     const q = this.objectQuest.get(station.id);
     const st = q && player.quests[q.id];
-    if (!st) return { kind: 'object-idle', clips: ['idle'], effect: 'idle', dialog: station.idle || '' };
+    if (!st) return { kind: 'object-idle', clips: [], effect: 'idle', dialog: station.idle || '' };
 
     const objs = q.objective.objects;
     const vars = (extra) => this.vars(player, { object: station.name, ...this.progress(q, st), ...extra });
     if (st.state === 'complete' || (q.objective.type === 'collect' && st.found.includes(station.id))) {
-      return { kind: 'object-again', clips: ['again'], effect: 'already', dialog: fill(q.lines.again, vars()), progress: this.progress(q, st) };
+      return { kind: 'object-again', clips: [], effect: 'already', dialog: fill(q.lines.again, vars()), progress: this.progress(q, st) };
     }
 
     if (q.objective.type === 'sequence' && objs[st.found.length] !== station.id) {
       st.found = [];
-      return { kind: 'object-wrong', clips: ['wrong'], effect: 'wrong', dialog: fill(q.lines.wrong, vars()), progress: this.progress(q, st) };
+      return { kind: 'object-wrong', clips: [], effect: 'wrong', dialog: fill(q.lines.wrong, vars()), progress: this.progress(q, st) };
     }
 
     st.found.push(station.id);
@@ -329,7 +331,7 @@ export class Engine {
       st.earned.push(station.id);
       reward = this.award(player, this.world.xp.objectFound);
     }
-    const ev = { kind: 'object-found', clips: ['found'], effect: 'found', dialog: fill(q.lines.found, vars()), progress: this.progress(q, st), ...reward };
+    const ev = { kind: 'object-found', clips: [], effect: 'found', dialog: fill(q.lines.found, vars()), progress: this.progress(q, st), ...reward };
     if (st.found.length === objs.length) {
       ev.effect = 'celebrate';
       ev.extra = `That's all of them! Go back to ${this.stations.get(q.giver).speaker}.`;
@@ -352,9 +354,10 @@ export class Engine {
       player.metDonobaris = true;
       if (station.id === 'donobaris-study') {
         // The opening cinematic plays alone; artifact jokes wait for the next visit.
-        return { kind: 'guide-intro', clips: ['intro'], effect: 'glow', dialog: fill([...parts, g.intro].join(' '), this.vars(player)), objective: obj.text };
+        return { kind: 'guide-intro', clips: [...clips, 'intro'], effect: 'glow', dialog: fill([...parts, g.intro].join(' '), this.vars(player)), objective: obj.text };
       }
       parts.push(g.mirrorFirst);
+      clips.push('mirror-first');
     } else if (art?.greeting && !player.greeted.includes(artifact)) {
       player.greeted.push(artifact);
       parts.push(art.greeting);
@@ -381,15 +384,16 @@ export class Engine {
       const st = player.quests[q.id];
       if (st?.state !== 'active') continue;
       const p = this.progress(q, st);
-      if (p.found < p.total) return { kind: 'active', line: q.hint, text: `${q.title} (${p.found}/${p.total})`, clips: [`hint-${q.id}`, 'hint'] };
-      return { kind: 'return', line: g.return, vars: where(q), text: `Return to ${where(q).giver}`, clips: [`return-${q.id}`, 'return'] };
+      if (p.found < p.total) return { kind: 'active', line: q.hint, text: `${q.title} (${p.found}/${p.total})`, clips: [`hint-${q.id}`] };
+      return { kind: 'return', line: g.return, vars: where(q), text: `Return to ${where(q).giver}`, clips: [`return-${q.id}`] };
     }
     const next = this.mainQuests.find((q) => !player.quests[q.id] && (!q.requiresPieces || this.piecesHeld(player) >= q.requiresPieces));
     if (next) {
       const w = where(next);
-      return { kind: 'seek', line: g.seek, vars: w, text: `Find ${w.giver} in ${w.realm}`, clips: [`seek-${next.id}`, 'seek'] };
+      return { kind: 'seek', line: g.seek, vars: w, text: `Find ${w.giver} in ${w.realm}`, clips: [`seek-${next.id}`] };
     }
-    return { kind: 'wander', line: pick(g.hints), text: 'Explore Wonderwyld', clips: ['hint'] };
+    const i = Math.floor(Math.random() * g.hints.length);
+    return { kind: 'wander', line: g.hints[i], text: 'Explore Wonderwyld', clips: [`wander-${i + 1}`] };
   }
 
   // The Compass of Evermore: the big finish.

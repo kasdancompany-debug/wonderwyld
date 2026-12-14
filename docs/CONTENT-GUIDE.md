@@ -68,9 +68,13 @@ Everything kids see and hear is in `content/`. Change these files and restart th
 1. Copy `content/chapters/01-compass-of-evermore.json` to e.g. `02-kingdom-beneath-the-sea.json`.
 2. Rewrite the quests, pieces, guide lines and finale. Reuse the same physical stations wherever you can.
 3. Set `"activeChapter"` in `wonderwyld.json` and restart.
-4. Drop new videos into `media/<station-id>/`.
+4. Run `npm run shots` to get the new chapter's shot list, film it, and drop the clips into `media/`.
 
 Player progress is kept per quest ID, so give new quests new IDs.
+
+## Lines that will be filmed
+
+Videos can't say a child's name or a live number. `{name}` is automatically filmed as "young adventurer", but any line with `{found}`, `{total}` or `{pieces}` needs a filmable version under `"spoken"` in the quest's `lines` (see the existing quests). After changing content, run `npm run shots` to refresh the shot list. `npm test` fails if any line still needs a spoken version.
 
 ## Writing tips
 

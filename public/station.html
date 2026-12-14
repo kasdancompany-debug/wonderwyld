@@ -120,36 +120,46 @@ $('prompt').textContent = {
 }[station.kind] || `Touch your wand to wake ${station.speaker}`;
 if (station.id === 'donobaris-study') $('prompt').textContent = 'Touch your wand to the rune to begin your adventure';
 
-// ---- media engine: drop clips into media/<station-id>/ ----
-// The server suggests clips most-specific first (e.g. "offer-missing-mushrooms", then "offer").
-// The first one that exists plays; if none exist, the built-in animation is used.
+// ---- media engine ----
+// Each tap lists the clips to play, in order, one per line of dialogue (see
+// docs/SHOT-LIST.md). A clip is looked for in media/<station-id>/ first, then in
+// the station's shared folder (e.g. media/donobaris/ for every mirror). Missing
+// clips are simply skipped: the caption, animation and sound still play.
 const exists = new Map();
 async function has(url) {
   if (!exists.has(url)) exists.set(url, fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
   return exists.get(url);
 }
-async function firstClip(names) {
-  for (const n of names || []) {
-    const url = `/media/${stationId}/${n}.mp4`;
+const folders = [stationId, station.media].filter(Boolean);
+async function clipUrl(name) {
+  for (const dir of folders) {
+    const url = `media/${dir}/${name}.mp4`;
     if (await has(url)) return url;
   }
   return null;
 }
-const idleUrl = await firstClip(['idle']);
+const idleUrl = await clipUrl('idle');
 if (idleUrl) {
   const v = $('bgvideo');
   v.src = idleUrl; v.style.display = 'block'; v.play().catch(() => {});
   $('visual').style.visibility = 'hidden';
 }
-let clipEndsAt = 0;
-async function playClip(names) {
-  const url = await firstClip(names);
-  if (!url) return 0;
+// Plays the clips back to back. Resolves true when done, or false if none exist.
+async function playClips(names) {
+  const urls = (await Promise.all((names || []).map(clipUrl))).filter(Boolean);
+  if (!urls.length) return false;
   const v = $('fxvideo');
-  v.src = url; v.style.display = 'block';
-  v.onended = () => { v.style.display = 'none'; };
-  await v.play().catch(() => { v.style.display = 'none'; });
-  return (v.duration || 0) * 1000;
+  v.style.display = 'block';
+  for (const url of urls) {
+    await new Promise((done) => {
+      const safety = setTimeout(done, 120000);
+      v.onended = v.onerror = () => { clearTimeout(safety); done(); };
+      v.src = url;
+      v.play().catch(() => { clearTimeout(safety); done(); });
+    });
+  }
+  v.style.display = 'none';
+  return true;
 }
 
 // ---- the reader on this station's PC, and device health ----
@@ -170,10 +180,11 @@ async function next() {
   const ev = queue.shift();
   if (!ev) { busy = false; return; }
   busy = true;
-  const clipMs = await show(ev);
+  const playedVideo = await show(ev);
+  // After a video, a short beat. Without one, long enough to read the caption
+  // (shorter when kids are waiting in line).
   const words = (ev.dialog || '').split(' ').length;
-  // Long enough to read (or for the clip to finish); shorter when kids are waiting.
-  let ms = Math.max(clipMs, Math.min(25000, 3000 + words * 280));
+  let ms = playedVideo ? 1500 : Math.min(25000, 3000 + words * 280);
   if (isObject) ms = 3500;
   if (queue.length) ms = Math.min(ms, 6000);
   setTimeout(() => { reset(); setTimeout(next, 400); }, ms);
@@ -212,7 +223,7 @@ async function show(ev) {
     $('xp').innerHTML = `+${ev.xp} XP${ev.rankUp ? `<div class="rankup">You are now a ${esc(ev.rankUp)}!</div>` : ''}`;
     $('xp').classList.remove('show'); void $('xp').offsetWidth; $('xp').classList.add('show');
   }
-  return playClip(ev.clips);
+  return playClips(ev.clips);
 }
 
 function typeText(el, text) {

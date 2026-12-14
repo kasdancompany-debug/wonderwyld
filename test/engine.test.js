@@ -153,3 +153,37 @@ test('birthdays, unknown tags, debounce and the dashboard', () => {
   assert.equal(d.stations.find((s) => s.id === 'rootbeard').status, 'online');
   assert.equal(d.stations.find((s) => s.id === 'compass').status, 'never');
 });
+
+test('every clip the game can play is on the shot list, and no line needs rewording', async () => {
+  const { buildShotList } = await import('../scripts/shot-list.mjs');
+  const shots = buildShotList(content);
+  const listed = new Set(shots.map((s) => `${s.folder}/${s.clip}`));
+  assert.deepEqual(shots.filter((s) => s.needsRewording).map((s) => `${s.folder}/${s.file}`), []);
+
+  const { engine, events } = setup();
+  const S = Object.fromEntries(content.stations.stations.map((s) => [s.id, s]));
+  const p = engine.register({ tagId: 'V', name: 'Vid', artifact: 'donobaris-wand' });
+  engine.setBirthday({ code: p.code });
+  engine.tap('NOPE', 'rootbeard');
+  engine.tap('V', 'mirror-keep');
+  engine.tap('V', 'compass');
+  for (const q of content.chapter.quests) {
+    engine.tap('V', 'donobaris-study');
+    doQuest(engine, 'V', q);
+    engine.tap('V', q.giver);
+    engine.tap('V', 'mirror-elderwood');
+  }
+  engine.tap('V', 'compass');
+  engine.tap('V', 'compass');
+  engine.tap('V', 'donobaris-study');
+
+  const played = events.filter((e) => e.clips?.length);
+  assert.ok(played.length > 30);
+  for (const e of played) {
+    const s = S[e.stationId];
+    for (const clip of e.clips) {
+      const ok = [s.id, s.media].filter(Boolean).some((dir) => listed.has(`${dir}/${clip}`));
+      assert.ok(ok, `${e.stationId} asked for "${clip}", which isn't on the shot list`);
+    }
+  }
+});

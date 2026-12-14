@@ -1,18 +1,21 @@
 # Videos
 
-Make one folder per station ID (the IDs are in `content/stations.json`), e.g. `media/rootbeard/`.
+**The full list of videos to make (file names, when each plays, and the exact words to say) is in [docs/SHOT-LIST.md](../docs/SHOT-LIST.md).** A spreadsheet version for tracking production is in [docs/shot-list.csv](../docs/shot-list.csv). Both are generated from the story files with `npm run shots`, so they always match the game.
 
-Each tap tells the screen which clips to try, **most specific first**. The first file that exists plays. If none exist, the screen falls back to built-in animation, captions and sound, so you can add video gradually.
+## How files are found
 
-| Station type | Clip names |
-|---|---|
-| Every screen | `idle.mp4` (loops forever, ideally 20–60s and seamless) · `unknown.mp4` (unregistered wand) |
-| Quest characters | `offer-<quest-id>` → `offer` · `incomplete-<quest-id>` → `incomplete` · `complete-<quest-id>` → `complete` · `done` (chatter after their quest) · `locked-<quest-id>` → `locked` |
-| Donobaris (Study + mirrors) | `intro` (the opening cinematic) · `seek-<quest-id>` → `seek` · `hint-<quest-id>` → `hint` · `return-<quest-id>` → `return` · `ready` · `epilogue` · `birthday` · `welcome-back` · `artifact-<artifact-id>` |
-| The Compass | `locked` · `finale` · `repeat` |
+- Put each clip in `media/<folder>/<file>.mp4`, exactly as named on the shot list.
+- Donobaris's clips go in `media/donobaris/` and are shared by his Study and every enchanted mirror.
+- A screen looks in its **own** folder first (e.g. `media/mirror-keep/`), then in its shared folder. Use that to give one mirror a different idle loop, or a portrait-shaped version of a clip.
 
-Example: Rootbeard asking for his mushrooms plays `media/rootbeard/offer-missing-mushrooms.mp4` if it exists, otherwise `media/rootbeard/offer.mp4`.
+## How clips play
 
-Format: 1080p H.264 MP4, AAC audio. Keep speech clips under about 25 seconds, except the opening cinematic.
+- **One clip = one line of dialogue.** When a child taps, the screen plays that moment's clips back to back. Example: on a child's birthday, a mirror plays `birthday.mp4`, then `hint-missing-mushrooms.mp4`.
+- **Missing clips are skipped.** The caption, animation and sound still play, so you can add videos gradually, starting with the P1 Pilot clips.
+- **Captions always show** under the video, with the child's name and progress (the video itself never says them).
 
-For about 50–100 Donobaris clips (intros, instructions, hints, jokes, congratulations, secrets), the specific-then-generic naming means you can start with a handful of generic clips and add specific ones over time.
+## Format
+
+1080p H.264 MP4 with AAC audio, all at the same loudness (about −16 LUFS). Keep the bottom third of the frame clear for captions. Start and end each clip on the idle pose.
+
+Screens must run Chromium with `--autoplay-policy=no-user-gesture-required` (see docs/HARDWARE.md), or the browser will block videos with sound from starting on their own.

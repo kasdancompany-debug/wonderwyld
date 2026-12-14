@@ -8,6 +8,7 @@
     "start": "node server/server.js",
     "build": "node scripts/build-demo.mjs",
     "demo": "node scripts/build-demo.mjs && node scripts/serve-dist.mjs",
+    "shots": "node scripts/shot-list.mjs",
     "test": "node --test test/*.test.js"
   },
   "engines": {
